@@ -4,8 +4,7 @@
   --nero: #000;
   --testo: #f8f9fa;
   --tenue: #b8bcc0;
-  --verde: #5cb85c;
-  --verde-testo: #0b1a0b;
+  --chiaro: #f5f1ec;
   --rosso: #e3000f;
   --rosso-chiaro: #ff2a36;
   --vetro: rgba(255, 255, 255, .08);
@@ -81,18 +80,19 @@ h1, h2, p { margin: 0; }
   justify-content: space-between;
   gap: 12px;
   padding: 0 var(--margine);
-  background: var(--verde);
-  color: var(--verde-testo);
+  background: var(--nero);
+  color: var(--chiaro);
+  border-bottom: 1px solid rgba(227, 0, 15, .22);
 }
 
-.barra a { text-decoration: none; }
-.barra :focus-visible { outline-color: var(--verde-testo); }
+.barra a { text-decoration: none; transition: color .2s; }
+.barra a:hover { color: var(--rosso); }
+.barra :focus-visible { outline-color: var(--chiaro); }
 
 .barra__nome { font-weight: 900; font-size: 18px; letter-spacing: -.01em; white-space: nowrap; }
 
 .barra__link { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 15px; }
 .barra__link a { display: flex; align-items: center; min-height: 44px; }
-.barra__link a:hover { text-decoration: underline; }
 .barra__roccia { font-size: 22px; line-height: 1; margin-left: -6px; }
 .barra__roccia:hover { text-decoration: none; }
 
@@ -474,7 +474,7 @@ h1, h2, p { margin: 0; }
 }
 .chiusura__testa nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-weight: 700; }
 .chiusura__testa nav a { text-decoration: none; }
-.chiusura__testa nav a:hover { color: var(--verde); }
+.chiusura__testa nav a:hover { color: var(--rosso); }
 
 /* Il logo si appoggia sul bordo alto delle fasce */
 .chiusura__palco {
@@ -497,6 +497,20 @@ h1, h2, p { margin: 0; }
   image-rendering: pixelated;
   pointer-events: none;
 }
+
+/* Striscia «Roccia Industries»: uguale sui quattro siti, subito sopra il palco e le fasce */
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;padding:0 12px;text-align:center}
+.ri .ri-nome{margin:0;padding:0;font:500 clamp(9px,1.5vw,12px)/1 var(--font-mono);letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;opacity:1;white-space:nowrap}
+.fasce .ri .ri-nome span{display:inline;height:auto;background:none;color:rgba(245,241,236,.62)}
+.ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
+.ri .ri-gemme li{margin:0;padding:0}
+.ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
+.ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
+.ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
+.ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
+@media(max-width:520px){.fasce .ri .ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
+
+.fasce{position:relative}
 
 .fasce span { display: block; height: clamp(70px, 7vw, 90px); }
 .fasce span:nth-child(1) { background: var(--rosso); }
@@ -590,6 +604,6 @@ h1, h2, p { margin: 0; }
 }
 
 
-/* Logo accanto al nome nella barra (gli angoli dell'immagine sono tagliati dal raggio) */
+/* Logo accanto al nome nella barra: quadrato, intero */
 .barra__nome { display: inline-flex; align-items: center; gap: 10px; }
-.barra__logo { display: block; width: auto; height: 32px; }
+.barra__logo { display: block; width: 32px; height: 32px; }
