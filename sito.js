@@ -9,8 +9,8 @@ document.querySelectorAll('[data-demo]').forEach((a) => {
 
 const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Telefono: mentre il dito scorre la pagina le scene animate saltano il disegno, così lo scorrimento resta fluido;
-// ripartono appena ci si ferma. Le scene chiedono `RocciaScorre()` a ogni fotogramma.
+// Telefono: mentre il dito scorre la pagina le scene animate disegnano a metà dei fotogrammi, così lo scorrimento resta fluido
+// e il movimento non si ferma; tornano a pieno ritmo appena ci si ferma. Le scene chiedono `RocciaScorre()` a ogni fotogramma.
 {
   const tocco = window.matchMedia('(pointer: coarse)').matches;
   let ultimo = -1e9;

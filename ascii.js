@@ -148,7 +148,6 @@
     let id = 0, prima = 0, acc = 0, visibile = !('IntersectionObserver' in window);
     const gira = (t) => {
       id = requestAnimationFrame(gira);
-      if (window.RocciaScorre && window.RocciaScorre()) { prima = t; return; }   // telefono: si scorre, il disegno aspetta
       acc += Math.min(250, t - prima);
       prima = t;
       if (acc < passo) return;

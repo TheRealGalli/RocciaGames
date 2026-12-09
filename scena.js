@@ -128,9 +128,10 @@
   // Ciclo che gira solo con l'elemento a schermo e la scheda in primo piano
   function ciclo(el, passo) {
     const stato = { visibile: !('IntersectionObserver' in window) };
-    let id = 0, prima = 0;
+    let id = 0, prima = 0, giro = 0;
     const gira = (t) => {
-      if (window.RocciaScorre && window.RocciaScorre()) { prima = t; id = requestAnimationFrame(gira); return; }   // telefono: si scorre, la scena aspetta
+      // telefono: mentre si scorre la scena disegna un fotogramma sì e uno no. Il tempo non si ferma, quindi il movimento continua
+      if (window.RocciaScorre && window.RocciaScorre() && (giro++ & 1)) { id = requestAnimationFrame(gira); return; }
       const dt = Math.min(0.05, Math.max(0, (t - prima) / 1000));
       prima = t;
       passo(dt, t);
