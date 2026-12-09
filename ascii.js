@@ -148,6 +148,7 @@
     let id = 0, prima = 0, acc = 0, visibile = !('IntersectionObserver' in window);
     const gira = (t) => {
       id = requestAnimationFrame(gira);
+      if (window.RocciaScorre && window.RocciaScorre()) { prima = t; return; }   // telefono: si scorre, il disegno aspetta
       acc += Math.min(250, t - prima);
       prima = t;
       if (acc < passo) return;
@@ -276,8 +277,10 @@
 
     if (!costruisci()) { tela.cv.remove(); return null; }
     anima(tela.cv, opz.fps || 8, aggiorna);
-    let atteso = 0;
+    let atteso = 0, largh = window.innerWidth;
     window.addEventListener('resize', () => {
+      if (window.RocciaTocco && window.innerWidth === largh) return;   // solo l'altezza (barre del browser): niente da rifare
+      largh = window.innerWidth;
       if (atteso) return;
       atteso = requestAnimationFrame(() => {
         atteso = 0;

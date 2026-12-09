@@ -26,7 +26,7 @@
   <meta name="twitter:title" content="RocciaGames.com">
   <meta name="twitter:description" content="SUPERPERSONA, action horror 2D a stanze di Roccia Games. Spada, pistola, orde. Gioca la demo da computer.">
   <meta name="twitter:image" content="https://rocciagames.com/media/SUPERPERSONA-demo.jpg">
-  <link rel="stylesheet" href="stile.css?v=9">
+  <link rel="stylesheet" href="stile.css?v=10">
   <!-- l'apertura parte appena ha questi due file: il protagonista fermo, il resto arriva mentre gira -->
   <link rel="preload" href="media/sprite/sprite.json" as="fetch" crossorigin>
   <link rel="preload" href="media/sprite/a_respiro_pistola.png" as="image">
@@ -37,11 +37,8 @@
   <header class="barra">
     <a class="barra__nome" href="#inizio"><img class="barra__logo" src="media/logo-roccia-games.png?v=4" width="32" height="32" alt="">RocciaGames.com</a>
     <nav class="barra__link" aria-label="Link esterni">
-      <a href="https://www.instagram.com/therealgallo.recs/" rel="noopener" aria-label="Instagram">
+      <a class="barra__ig" href="https://www.instagram.com/therealgallo.recs/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
-      </a>
-      <a class="barra__roccia" href="https://www.rocciamusic.com" rel="noopener" aria-label="Roccia Music">
-        <span aria-hidden="true">🏴‍☠️</span>
       </a>
     </nav>
   </header>
@@ -196,11 +193,6 @@
 
   <!-- Chiusura: link, striscia Roccia Industries, logo gigante (in ASCII a colori se possibile) su fasce rosse -->
   <footer class="chiusura">
-    <div class="chiusura__testa">
-      <nav aria-label="Link del piè di pagina">
-        <a href="https://www.instagram.com/therealgallo.recs/" rel="noopener">Instagram</a>
-      </nav>
-    </div>
     <div class="chiusura__palco">
       <div class="chiusura__logo">
         <img src="media/roccia.webp" width="892" height="690" loading="lazy"
@@ -227,9 +219,9 @@
       <input type="text" readonly value="https://rocciagames.com/video/" aria-label="Link del video" data-avviso-link hidden>
     </div>
   </dialog>
-  <script src="sito.js" defer></script>
-  <script src="ascii.js" defer></script>
-  <script src="scena.js" defer></script>
-  <script src="sfondo.js" defer></script>
+  <script src="sito.js?v=2" defer></script>
+  <script src="ascii.js?v=2" defer></script>
+  <script src="scena.js?v=2" defer></script>
+  <script src="sfondo.js?v=2" defer></script>
 </body>
 </html>

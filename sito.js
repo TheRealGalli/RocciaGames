@@ -9,6 +9,16 @@ document.querySelectorAll('[data-demo]').forEach((a) => {
 
 const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Telefono: mentre il dito scorre la pagina le scene animate saltano il disegno, così lo scorrimento resta fluido;
+// ripartono appena ci si ferma. Le scene chiedono `RocciaScorre()` a ogni fotogramma.
+{
+  const tocco = window.matchMedia('(pointer: coarse)').matches;
+  let ultimo = -1e9;
+  if (tocco) window.addEventListener('scroll', () => { ultimo = performance.now(); }, { passive: true });
+  window.RocciaScorre = () => tocco && performance.now() - ultimo < 140;
+  window.RocciaTocco = tocco;
+}
+
 // (Carlo 18/11) «Guarda il gameplay»: apre il video demo in uno schermo sopra il sito e lo avvia; X, Esc o un tocco fuori lo chiudono.
 {
   const schermo = document.getElementById('video-demo'), v = schermo && schermo.querySelector('video');

@@ -130,6 +130,7 @@
     const stato = { visibile: !('IntersectionObserver' in window) };
     let id = 0, prima = 0;
     const gira = (t) => {
+      if (window.RocciaScorre && window.RocciaScorre()) { prima = t; id = requestAnimationFrame(gira); return; }   // telefono: si scorre, la scena aspetta
       const dt = Math.min(0.05, Math.max(0, (t - prima) / 1000));
       prima = t;
       passo(dt, t);
@@ -153,8 +154,11 @@
 
   // Richiama `fn` al ridimensionamento, al più una volta per fotogramma
   function aRidimensiona(fn) {
-    let atteso = 0;
+    let atteso = 0, largh = window.innerWidth;
     window.addEventListener('resize', () => {
+      // telefono: le barre del browser che entrano ed escono cambiano solo l'altezza, e non serve rifare le scene
+      if (window.RocciaTocco && window.innerWidth === largh) return;
+      largh = window.innerWidth;
       if (!atteso) atteso = requestAnimationFrame(() => { atteso = 0; fn(); });
     });
   }

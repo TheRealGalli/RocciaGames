@@ -93,8 +93,8 @@ h1, h2, p { margin: 0; }
 
 .barra__link { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 15px; }
 .barra__link a { display: flex; align-items: center; min-height: 44px; }
-.barra__roccia { font-size: 22px; line-height: 1; margin-left: -6px; }
-.barra__roccia:hover { text-decoration: none; }
+/* solo Instagram, nello stesso punto degli altri siti di Roccia Industries */
+.barra__link a.barra__ig { justify-content: center; width: 44px; height: 44px; margin-right: -12px; }
 
 /* ---------- Bottoni ---------- */
 .bottone {
