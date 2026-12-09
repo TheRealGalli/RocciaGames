@@ -96,7 +96,7 @@
     this.cols = 0; this.rows = 0; this.fs = 10; this.cw = 6;
   }
   Tela.prototype.dimensiona = function (cols, rows, fs, dprMax) {
-    const dpr = Math.min(dprMax || 2, window.devicePixelRatio || 1);
+    const dpr = Math.min(window.RocciaTocco ? Math.min(dprMax || 2, 1.5) : dprMax || 2, window.devicePixelRatio || 1);   // telefono: tela più leggera
     const g = this.g, font = fs + 'px ' + FONT;
     // passo del carattere misurato alla misura vera (ridimensionare il canvas azzera il contesto)
     g.font = font;
@@ -357,7 +357,7 @@
   }
   // Glifi: alfabeto (indice 0 = spazio), colori, corpo in px CSS. Restituisce il passo del carattere in px CSS.
   Griglia.prototype.prepara = function (fs, alfabeto, colori, dprMax) {
-    const dpr = Math.min(dprMax || 2, window.devicePixelRatio || 1);
+    const dpr = Math.min(window.RocciaTocco ? Math.min(dprMax || 2, 1.5) : dprMax || 2, window.devicePixelRatio || 1);   // telefono: tela più leggera
     this.a = atlanteGlifi(alfabeto, colori, fs, dpr);
     this.dpr = dpr; this.cw = this.a.cw / dpr; this.ch = this.a.ch / dpr;
     return { cw: this.cw, ch: this.ch };

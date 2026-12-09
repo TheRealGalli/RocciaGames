@@ -465,7 +465,7 @@ void main() {
   function resize() {
     view.width = Math.max(1, sezione.clientWidth);
     view.height = Math.max(1, sezione.clientHeight);
-    view.ratio = Math.min(window.devicePixelRatio || 1, o.maxDpr);
+    view.ratio = Math.min(window.devicePixelRatio || 1, window.RocciaTocco ? 1 : o.maxDpr);   // telefono: sfondo a risoluzione piena dello schermo logico, basta
     canvas.width = Math.max(1, Math.round(view.width * view.ratio));
     canvas.height = Math.max(1, Math.round(view.height * view.ratio));
     if (!mouse.ready) {

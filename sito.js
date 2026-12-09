@@ -90,6 +90,16 @@ if (!fermo) {
       });
     }, { threshold: 0.35 });
     clip.forEach((v) => osservatore.observe(v));
+    // le clip cominciano a scaricarsi prima di arrivare a schermo, così quando compaiono partono subito
+    const vicine = new IntersectionObserver((voci) => {
+      voci.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        vicine.unobserve(target);
+        target.preload = 'auto';
+        if (target.readyState === 0) target.load();
+      });
+    }, { rootMargin: '900px 0px' });
+    clip.forEach((v) => vicine.observe(v));
   } else {
     clip.forEach(avvia);
   }

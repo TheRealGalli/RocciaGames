@@ -938,7 +938,7 @@
     let lett = null, dprL = 1, lettereSporche = false;
     function misuraLettere() {
       if (!lett) return;
-      dprL = Math.min(2, window.devicePixelRatio || 1);
+      dprL = Math.min(window.RocciaTocco ? 1.5 : 2, window.devicePixelRatio || 1);   // telefono: tela più leggera
       cvLettere.width = Math.round(W * s * dprL); cvLettere.height = Math.round(H * s * dprL);
       cvLettere.style.width = W * s + 'px'; cvLettere.style.height = H * s + 'px';
       lett.asc.stanza({ w: W, h: H, suolo: TERRA }, 48);   // la terra della scena: il sangue cade e resta lì
@@ -957,7 +957,7 @@
     const vecchioC = [0, 0, 0, 0];
     function costruisciCatene(punti, largCss) {
       const fsC = innerWidth < 760 ? 10 : 13;
-      dprC = Math.min(1.5, window.devicePixelRatio || 1);
+      dprC = Math.min(window.RocciaTocco ? 1 : 1.5, window.devicePixelRatio || 1);
       glifiC = A && A.glifi ? A.glifi(ALF_C, COL_C, fsC, dprC) : null;
       cvCatene.width = Math.round(W * s * dprC); cvCatene.height = Math.round(H * s * dprC);
       cvCatene.style.width = W * s + 'px'; cvCatene.style.height = H * s + 'px';
