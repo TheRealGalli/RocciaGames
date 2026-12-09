@@ -499,7 +499,7 @@ h1, h2, p { margin: 0; }
 }
 
 /* Striscia «Roccia Industries»: uguale sui quattro siti, subito sopra il palco e le fasce */
-.foot-motto{position:relative;z-index:4;display:flex;align-items:center;justify-content:flex-start;height:clamp(30px,5.4vw,84px);margin:0 0 calc(clamp(30px,5.4vw,84px) * -1);padding:0 clamp(16px,3vw,48px);max-width:none;font:400 clamp(12px,2.5vw,30px)/1 var(--font-gioco);letter-spacing:.03em;text-transform:uppercase;color:#F5F1EC;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.45);opacity:1;pointer-events:none}
+.foot-motto{position:relative;z-index:4;display:flex;align-items:center;justify-content:flex-start;height:clamp(30px,5.4vw,84px);margin:0 0 calc(clamp(30px,5.4vw,84px) * -1);padding:0 clamp(16px,3vw,48px);max-width:none;font:400 clamp(12px,2.5vw,30px)/1 var(--font-gioco);letter-spacing:.03em;text-transform:uppercase;color:#0A0A0A;white-space:nowrap;opacity:1;pointer-events:none}
 .ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;padding:0 clamp(16px,3vw,48px)}
 .ri p{margin:0;padding:0;max-width:none}
 .ri .ri-riga{display:block;text-align:center}
