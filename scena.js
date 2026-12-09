@@ -128,10 +128,11 @@
   // Ciclo che gira solo con l'elemento a schermo e la scheda in primo piano
   function ciclo(el, passo) {
     const stato = { visibile: !('IntersectionObserver' in window) };
-    let id = 0, prima = 0, giro = 0;
+    let id = 0, prima = 0;
     const gira = (t) => {
-      // telefono: mentre si scorre la scena disegna un fotogramma sì e uno no. Il tempo non si ferma, quindi il movimento continua
-      if (window.RocciaScorre && window.RocciaScorre() && (giro++ & 1)) { id = requestAnimationFrame(gira); return; }
+      // telefono: tetto ai fotogrammi a tempo (60 al secondo da fermi, 30 mentre si scorre), anche sugli schermi a 120 Hz.
+      // Il tempo della scena non si ferma, quindi il movimento continua
+      if (window.RocciaTocco && t - prima < (window.RocciaScorre() ? 30 : 14)) { id = requestAnimationFrame(gira); return; }
       const dt = Math.min(0.05, Math.max(0, (t - prima) / 1000));
       prima = t;
       passo(dt, t);

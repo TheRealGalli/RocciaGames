@@ -479,11 +479,10 @@ void main() {
     wake();
   }
 
-  var salto = false;
   function frame(now) {
     raf = 0;
     if (!visible || document.hidden || fermo) return;
-    if (window.RocciaScorre && window.RocciaScorre() && (salto = !salto)) { raf = requestAnimationFrame(frame); return; }   // telefono: si scorre, un fotogramma sì e uno no
+    if (window.RocciaTocco && last && now - last < (window.RocciaScorre() ? 44 : 30)) { raf = requestAnimationFrame(frame); return; }   // telefono: lo sfondo va a 30 al secondo, più piano mentre si scorre
     var dt = last ? Math.min(Math.max((now - last) / 1000, 0), 1 / 20) : 0;
     last = now;
     elapsed += dt;
