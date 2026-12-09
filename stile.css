@@ -499,24 +499,24 @@ h1, h2, p { margin: 0; }
 }
 
 /* Striscia «Roccia Industries»: uguale sui quattro siti, subito sopra il palco e le fasce */
-.ri{position:absolute;left:0;right:0;bottom:0;height:75%;z-index:3;display:grid;grid-template-rows:1fr 1fr 1fr;align-items:center;padding:0 clamp(16px,3vw,48px)}
+.foot-motto{margin:0;padding:28px clamp(16px,3vw,48px) 26px;max-width:none;font:400 clamp(15px,4.3vw,30px)/1.1 var(--font-gioco);letter-spacing:.03em;text-transform:uppercase;color:#F5F1EC;text-align:left;opacity:1}
+.foot-motto--sopra{position:relative;z-index:4;margin-top:calc(-1.1em - 42px);padding-bottom:14px;text-shadow:0 2px 12px #000,0 0 3px #000;pointer-events:none}
+.ri{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;padding:0 clamp(16px,3vw,48px)}
 .ri p{margin:0;padding:0;max-width:none}
-.ri p.ri-motto{font:400 clamp(13px,2.7vw,34px)/1 var(--font-gioco);letter-spacing:.03em;text-transform:uppercase;color:#F5F1EC;text-align:left;white-space:nowrap;opacity:1}
-.ri .ri-riga{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.ri p.ri-nome{grid-column:2;font:500 clamp(9px,1.5vw,12px)/1 var(--font-mono);letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;white-space:nowrap;opacity:1}
+.ri .ri-riga{display:block;text-align:center}
+.ri p.ri-nome{font:500 clamp(9px,1.5vw,12px)/1 var(--font-mono);letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;white-space:nowrap;opacity:1}
 .ri p.ri-nome span{display:inline;height:auto;background:none;color:rgba(245,241,236,.62)}
-.ri .ri-legali{grid-column:3;justify-self:end;display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
-.ri .ri-legali a{display:inline-block;min-height:0;padding:6px 0;font:500 clamp(9px,1.4vw,11.5px)/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(245,241,236,.74);text-decoration:none;transition:color .2s}
+.ri .ri-legali{position:absolute;top:0;bottom:0;right:clamp(16px,3vw,48px);display:flex;flex-direction:column;justify-content:space-around;align-items:flex-end;gap:0}
+.ri .ri-legali a{display:inline-block;min-height:0;padding:3px 0;font:500 clamp(8.5px,1.05vw,10.5px)/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(245,241,236,.7);text-decoration:none;transition:color .2s}
 .ri .ri-legali a:hover,.ri .ri-legali a[aria-current]{color:#F5F1EC}
-.ri .ri-legali a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+.ri .ri-legali a[aria-current]{text-decoration:underline;text-underline-offset:3px}
 .ri .ri-gemme{display:flex;justify-content:center;align-items:center;gap:0 clamp(10px,2.6vw,24px);list-style:none;margin:0;padding:0}
 .ri .ri-gemme li{margin:0;padding:0}
 .ri .ri-gemme a,.ri .ri-gemme .ri-vuota{display:inline-flex;align-items:center;gap:8px;min-height:0;padding:6px 0;font:500 clamp(9px,1.4vw,11px)/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,236,.66);text-decoration:none;transition:color .2s}
 .ri .ri-gemme li i{display:block;width:9px;height:9px;rotate:45deg;background:var(--g);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 12px var(--g)}
 .ri .ri-gemme a:hover,.ri .ri-gemme a[aria-current]{color:#F5F1EC}
 .ri .ri-gemme .ri-vuota i{background:none;box-shadow:none;border:1px solid rgba(245,241,236,.38)}
-@media(max-width:1180px){.ri .ri-riga{grid-template-columns:auto 1fr}.ri p.ri-nome{grid-column:1}.ri .ri-legali{grid-column:2}}
-@media(max-width:640px){.ri p.ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}}
+@media(max-width:700px){.ri .ri-riga{display:grid;grid-template-columns:auto 1fr;align-items:center}.ri .ri-legali{position:static;flex-direction:row;justify-self:end;gap:12px}.ri p.ri-nome span{display:none}.ri .ri-gemme a{letter-spacing:.08em;gap:6px}.foot-motto{padding-top:22px;padding-bottom:20px}}
 
 .fasce{position:relative}
 
