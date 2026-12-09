@@ -631,3 +631,5 @@ h1, h2, p { margin: 0; }
 /* Logo accanto al nome nella barra: quadrato, intero */
 .barra__nome { display: inline-flex; align-items: center; gap: 10px; }
 .barra__logo { display: block; width: 32px; height: 32px; }
+/* gemme-telefono: sul telefono l'ultima fascia è alta più del doppio e le gemme stanno su due file, grandi da toccare */
+@media(max-width:700px){.fasce{grid-template-rows:repeat(3,var(--fh)) calc(var(--fh)*2.5 + env(safe-area-inset-bottom,0px))}.fasce .ri .ri-gemme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;justify-items:center;gap:0;height:calc(var(--fh)*2.5)}.fasce .ri .ri-gemme a,.fasce .ri .ri-gemme .ri-vuota{min-height:48px;padding:0 8px;gap:9px;font-size:13px;letter-spacing:.1em}.fasce .ri .ri-gemme li i{width:12px;height:12px}}
