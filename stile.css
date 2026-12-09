@@ -505,8 +505,8 @@ h1, h2, p { margin: 0; }
 .ri .ri-riga{display:block;text-align:center}
 .ri p.ri-nome{font:500 clamp(9px,1.5vw,12px)/1 var(--font-mono);letter-spacing:.3em;text-transform:uppercase;color:#F5F1EC;white-space:nowrap;opacity:1}
 .ri p.ri-nome span{display:inline;height:auto;background:none;color:rgba(245,241,236,.62)}
-.ri p.ri-nome{display:inline-flex;align-items:center;gap:clamp(8px,1vw,12px);vertical-align:middle}
-.ri .ri-logo{display:block;flex:none;width:clamp(18px,1.9vw,24px);height:auto;max-width:none;margin:0;border-radius:0}
+.ri p.ri-nome{display:inline-flex;align-items:center;gap:.95em;vertical-align:middle}
+.ri p.ri-nome b{font-weight:500;font-size:1.25em;letter-spacing:0;line-height:1}
 .ri .ri-legali{position:absolute;top:0;bottom:0;right:clamp(16px,3vw,48px);display:flex;flex-direction:column;justify-content:space-around;align-items:flex-end;gap:0}
 .ri .ri-legali a{display:inline-block;min-height:0;padding:3px 0;font:500 clamp(8.5px,1.05vw,10.5px)/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(245,241,236,.7);text-decoration:none;transition:color .2s}
 .ri .ri-legali a:hover,.ri .ri-legali a[aria-current]{color:#F5F1EC}
