@@ -526,6 +526,21 @@ h1, h2, p { margin: 0; }
 .fasce span:nth-child(2) { background: #b0000c; }
 .fasce span:nth-child(3) { background: #7a0009; }
 .fasce span:nth-child(4) { background: #430006; }
+/* Fasce di chiusura: una griglia di quattro righe uguali (--fh). Termini, Privacy e Cookie stanno uno per riga
+   nelle prime tre fasce, centrati in verticale nella propria fascia e allineati a destra sul margine della pagina;
+   la quarta resta senza link legali (su iPhone è la più scomoda da toccare). Testo scuro o bianco secondo il contrasto. */
+.fasce{--fh:clamp(44px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,var(--fh)) calc(var(--fh) + env(safe-area-inset-bottom,0px))}
+.fasce>span{grid-column:1;height:auto}
+.fasce>span:nth-child(1){grid-row:1}.fasce>span:nth-child(2){grid-row:2}.fasce>span:nth-child(3){grid-row:3}.fasce>span:nth-child(4){grid-row:4}
+.fasce>.ri,.fasce .ri-riga{display:contents}
+.fasce .ri p.ri-nome{grid-column:1;grid-row:3;align-self:center;justify-self:center;z-index:3}
+.fasce .ri .ri-gemme{grid-column:1;grid-row:4;align-self:start;height:var(--fh);padding:0 clamp(16px,3vw,48px);z-index:3}
+.fasce .ri .ri-legali{position:static;grid-column:1;grid-row:1/4;justify-self:end;display:grid;grid-template-rows:repeat(3,var(--fh));align-items:stretch;justify-items:stretch;gap:0;margin-right:clamp(16px,3vw,48px);z-index:5}
+.fasce .ri .ri-legali a{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:0 0 0 18px;font-size:clamp(10px,1.05vw,11px)}
+.fasce .ri .ri-legali a:nth-child(1){color:#FFFFFF}.fasce .ri .ri-legali a:nth-child(2){color:#FFFFFF}.fasce .ri .ri-legali a:nth-child(3){color:#FFFFFF}
+.fasce .ri .ri-legali a:hover,.fasce .ri .ri-legali a[aria-current]{text-decoration:underline;text-underline-offset:3px}
+.foot-motto{height:clamp(44px,5.4vw,84px);margin-bottom:calc(clamp(44px,5.4vw,84px) * -1)}
+@media(max-width:700px){.fasce .ri p.ri-nome{justify-self:start;margin-left:clamp(16px,3vw,48px)}.foot-motto{justify-content:flex-start;padding:0 clamp(16px,3vw,48px);font-size:3.1vw}}
 
 /* ---------- Incubi: gli eventi horror in loop dal gioco, sotto i nemici piccoli (Carlo 26/11) ---------- */
 .incubi__titolo { margin: clamp(28px, 4vw, 48px) 0 0; }

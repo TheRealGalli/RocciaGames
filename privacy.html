@@ -55,6 +55,21 @@ strong{color:#F5F1EC;font-weight:700}
 .foot-bands i:nth-child(2){background:#B0000C}
 .foot-bands i:nth-child(3){background:#7A0009}
 .foot-bands i:nth-child(4){background:#430006}
+/* Fasce di chiusura: una griglia di quattro righe uguali (--fh). Termini, Privacy e Cookie stanno uno per riga
+   nelle prime tre fasce, centrati in verticale nella propria fascia e allineati a destra sul margine della pagina;
+   la quarta resta senza link legali (su iPhone è la più scomoda da toccare). Testo scuro o bianco secondo il contrasto. */
+.foot-bands{--fh:clamp(44px,5.4vw,84px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,var(--fh)) calc(var(--fh) + env(safe-area-inset-bottom,0px))}
+.foot-bands>i{grid-column:1;height:auto}
+.foot-bands>i:nth-child(1){grid-row:1}.foot-bands>i:nth-child(2){grid-row:2}.foot-bands>i:nth-child(3){grid-row:3}.foot-bands>i:nth-child(4){grid-row:4}
+.foot-bands>.ri,.foot-bands .ri-riga{display:contents}
+.foot-bands .ri p.ri-nome{grid-column:1;grid-row:3;align-self:center;justify-self:center;z-index:3}
+.foot-bands .ri .ri-gemme{grid-column:1;grid-row:4;align-self:start;height:var(--fh);padding:0 clamp(16px,3vw,48px);z-index:3}
+.foot-bands .ri .ri-legali{position:static;grid-column:1;grid-row:1/4;justify-self:end;display:grid;grid-template-rows:repeat(3,var(--fh));align-items:stretch;justify-items:stretch;gap:0;margin-right:clamp(16px,3vw,48px);z-index:5}
+.foot-bands .ri .ri-legali a{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding:0 0 0 18px;font-size:clamp(10px,1.05vw,11px)}
+.foot-bands .ri .ri-legali a:nth-child(1){color:#FFFFFF}.foot-bands .ri .ri-legali a:nth-child(2){color:#FFFFFF}.foot-bands .ri .ri-legali a:nth-child(3){color:#FFFFFF}
+.foot-bands .ri .ri-legali a:hover,.foot-bands .ri .ri-legali a[aria-current]{text-decoration:underline;text-underline-offset:3px}
+.foot-motto{height:clamp(44px,5.4vw,84px);margin-bottom:calc(clamp(44px,5.4vw,84px) * -1)}
+@media(max-width:700px){.foot-bands .ri p.ri-nome{justify-self:start;margin-left:clamp(16px,3vw,48px)}.foot-motto{justify-content:flex-start;padding:0 clamp(16px,3vw,48px);font-size:3.1vw}}
 @media(min-width:900px){
 .nav-bar{padding:0 48px}
 main{padding:72px 20px 88px}
@@ -98,7 +113,7 @@ main{padding:72px 20px 88px}
 </main>
 <footer>
 <p class="foot-motto">Un vero King crea il suo dominio.</p>
-<div class="foot-bands"><i></i><i></i><i></i><i></i><div class="ri"><div class="ri-riga"><p class="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del King del Rap</span></p><nav class="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html" aria-current="page">Privacy</a></nav></div><ul class="ri-gemme"><li><a href="https://www.rocciamusic.com" style="--g:#28A833" title="RocciaMusic.com · gemma del Tempo"><i></i>Music</a></li><li><a href="./" aria-current="page" style="--g:#E3000F" title="RocciaGames.com · gemma della Realtà"><i></i>Games</a></li><li><a href="https://rocciacards.com" style="--g:#47BCF6" title="RocciaCards.com · gemma dello Spazio"><i></i>Cards</a></li><li><a href="https://rocciaelixir.com" style="--g:#A06BEB" title="RocciaElixir.com · gemma del Potere"><i></i>Elixir</a></li><li class="ri-vuota" aria-hidden="true"><i></i></li><li class="ri-vuota" aria-hidden="true"><i></i></li></ul></div></div>
+<div class="foot-bands"><i></i><i></i><i></i><i></i><div class="ri"><div class="ri-riga"><p class="ri-nome"><b>©</b>Roccia Industries<span> · proprietà del King del Rap</span></p><nav class="ri-legali" aria-label="Note legali"><a href="termini.html">Termini</a><a href="privacy.html" aria-current="page">Privacy</a></nav></div><ul class="ri-gemme"><li><a href="https://www.rocciamusic.com" style="--g:#28A833" title="RocciaMusic.com · gemma del Tempo"><i></i>Music</a></li><li><a href="./" aria-current="page" style="--g:#E3000F" title="RocciaGames.com · gemma della Realtà"><i></i>Games</a></li><li><a href="https://rocciacards.com" style="--g:#47BCF6" title="RocciaCards.com · gemma dello Spazio"><i></i>Cards</a></li><li><a href="https://rocciaelixir.com" style="--g:#A06BEB" title="RocciaElixir.com · gemma del Potere"><i></i>Elixir</a></li><li><a href="https://rocciakarats.com" style="--g:#FFD23F" title="RocciaKarats.com · gemma della Mente"><i></i>Karats</a></li><li><a href="https://rocciatech.com" style="--g:#F28C28" title="RocciaTech.com · gemma dell'Anima"><i></i>Tech</a></li></ul></div></div>
 </footer>
 </body>
 </html>
