@@ -903,3 +903,7 @@
 /* Carbone: il divisore sta un passo più a sinistra del testo e compare solo quando entra la prima riga */
 .blank__colonna { left: -26px; opacity: min(1, calc(var(--p1, 0) * 3)); }
 @media (max-width: 760px) { .blank__colonna { left: -16px; } }
+
+/* Scatto: dopo la chiusura il libretto si volta e mostra il retro (senza la muta: dissolvenza) */
+.blank--scatto .blank__stato--retro { opacity: var(--retro, 0); }
+.blank--scatto .blank__pila:not(.ha-muta) > .blank__stato--chiuso { opacity: calc((1 - clamp(0, calc((var(--a, 0) - .7) * 3.4), 1)) * (1 - var(--retro, 0))); }

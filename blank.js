@@ -744,7 +744,7 @@
   function scatto(sez, v) {
     const S1 = .26, S2 = .76;   // stacco all'apertura, scatto alla chiusura
     const pilaS = sez.querySelector('.blank__pila');
-    const cambia = muta(pilaS, ['chiuso', 'aperto', 'foglio'].map((n) => pilaS.querySelector('.blank__stato--' + n)));
+    const cambia = muta(pilaS, ['retro', 'chiuso', 'aperto', 'foglio'].map((n) => pilaS.querySelector('.blank__stato--' + n)));
     const scia = nebbia(sez.querySelector('.blank__scia'), S1, S2);
     return (c) => {
       let a;
@@ -753,7 +753,9 @@
       v('--a', a);
       const fg = tratto(c, .39, .47) * (1 - tratto(c, .5, .58));
       v('--foglio', fg);
-      if (cambia) cambia(a + fg);
+      const retro = dolce(tratto(c, S2 + .02, S2 + .085));   // dopo lo scatto il libretto si volta: il retro
+      v('--retro', retro);
+      if (cambia) cambia(1 + a + fg - retro);
       v('--bump', rimbalzo(c, S2, .05, .035) + rimbalzo(c, S1, .04, .012));
       const onda = tratto(c, S2, S2 + .07);
       v('--onda', onda);
@@ -762,7 +764,7 @@
       v('--etichette', tratto(c, .36, .42) * (1 - tratto(c, .56, .6)));
       v('--titolo', tratto(c, 0, .08));
       v('--riga', tratto(c, .78, .86));
-      v('--via', dolce(tratto(c, .88, 1)));
+      v('--via', dolce(tratto(c, .91, 1)));
     };
   }
   // i buchi neri dello Scatto: funzione pura dello scorrimento (c), caratteri su una Griglia dietro il libretto.
