@@ -764,68 +764,86 @@
       v('--via', dolce(tratto(c, .88, 1)));
     };
   }
-  // la scia dello Scatto: funzione pura dello scorrimento (c), caratteri su una Griglia dietro il libretto.
-  // Unità: il lato della foto (0..1); la tela parte da (-.2, -.5) e misura 1.4 × 1.5.
+  // i buchi neri dello Scatto: funzione pura dello scorrimento (c), caratteri su una Griglia dietro il libretto.
+  // Ognuno ha il suo momento: un cerchio vuoto che si allarga, l'orlo acceso, un alone che gli ruota attorno,
+  // poi cede e scoppia in schegge. Non partono insieme: si danno il cambio mentre si scorre.
   function nebbia(el, S1, S2) {
     if (!AS || FERMO || !el) return () => {};
-    const ALF = ' .·\':~', COL = ['#2e2e34', '#64646d', '#a9a9b2', '#ff2a36'];
-    const X0 = -.2, Y0 = -.5, BOCCA = .42;
-    const PEN = [0, 1, 2, 3, 4].map((k) => ({ x: .24 + k * .13, f: hash(k, 71) * 6.283, amp: .025 + .03 * hash(k, 72), alto: .75 + .4 * hash(k, 73) }));
-    let g = null, cols = 0, rows = 0, car = null, col = null, L = 1, ult = -1, vuota = true;
+    const ALF = ' .·:\'~*+x=oO0@#', COL = ['#2b2b31', '#5d5d66', '#a9a9b2', '#f1f1f4', '#ff2a36', '#8e0d16'];
+    const DUR = .17, CEDE = .68;
+    let g = null, cols = 0, rows = 0, car = null, col = null, val = null, W = 0, H = 0, ult = -1, vuota = true, buchi = [];
     const misura = () => {
-      L = el.parentNode.clientWidth;
-      if (!L) return;
+      W = el.clientWidth; H = el.clientHeight;
+      if (!W || !H) return;
       if (!g) g = new AS.Griglia(el, 'blank__scia-tela');
       const m = g.prepara(tel() ? 10 : 11, ALF, COL, 1.5);
-      cols = Math.ceil(1.4 * L / m.cw); rows = Math.ceil(1.5 * L / m.ch);
-      car = new Uint8Array(cols * rows); col = new Uint8Array(cols * rows);
+      cols = Math.ceil(W / m.cw); rows = Math.ceil(H / m.ch);
+      car = new Uint8Array(cols * rows); col = new Uint8Array(cols * rows); val = new Float32Array(cols * rows);
       g.dimensiona(cols, rows);
+      // dove e quando: sparsi attorno al libretto, a giro, mai due vicini di seguito
+      const n = tel() ? 8 : 12, m0 = Math.min(W, H), lato = el.parentNode.clientWidth || m0 * .5;
+      buchi = [];
+      for (let k = 0; k < n; k++) {
+        const an = k * 2.39996 + hash(k, 11) * .6, d = .34 + .5 * hash(k, 12);
+        buchi.push({
+          x: W / 2 + Math.cos(an) * d * Math.min(W * .46, lato * 1.05),
+          y: H / 2 + Math.sin(an) * d * Math.min(H * .44, lato * .8),
+          R: m0 * (.05 + .06 * hash(k, 13)), c0: .05 + (S2 - .2) * k / (n - 1) + (hash(k, 14) - .5) * .02, verso: hash(k, 15) < .5 ? 1 : -1, seme: k + 1,
+        });
+      }
+      // l'ultimo è lo scatto: più grande, proprio dietro il libretto, scoppia mentre si chiude
+      buchi.push({ x: W / 2 + lato * .05, y: H / 2 + lato * .04, R: Math.min(m0 * .2, lato * .42), c0: S2 - DUR * CEDE, verso: 1, seme: 40 });
       vuota = false; const c = ult; ult = -1; if (c >= 0) disegna(c);
     };
     function disegna(c) {
       if (!cols || Math.abs(c - ult) < .0008) { if (!cols) ult = c; return; }
       ult = c;
-      const esce = fuori(tratto(c, S1, .5));                 // la scia sale dopo lo stacco
-      const ritira = dolce(tratto(c, .6, S2));               // chiudendo si stacca dalla bocca e svanisce
-      const dens = esce * (1 - .75 * ritira) * (1 - tratto(c, S2, S2 + .04));
-      const base = ritira * .3, R = .5 * esce + .1 * ritira;
-      const p = tratto(c, S2, S2 + .07), sbuffo = p > 0 && p < 1 ? Math.pow(1 - p, 1.4) : 0, r = .03 + .22 * fuori(p);
-      if (dens <= 0 && sbuffo <= 0) {
+      const vivi = buchi.filter((b) => c > b.c0 && c < b.c0 + DUR);
+      if (!vivi.length) {
         if (!vuota) { car.fill(0); g.disegna(car, col); vuota = true; }
         return;
       }
       vuota = false;
-      const fr = Math.floor(c * 140), cw = g.cw / L, ch = g.ch / L;
-      for (let y = 0, i = 0; y < rows; y++) {
-        const w = Y0 + (y + .5) * ch, h = BOCCA - w;
-        for (let x = 0; x < cols; x++, i++) {
-          const u = X0 + (x + .5) * cw;
-          let d = 0;
-          if (dens > 0 && h > base - .02) {
-            let s = 0;
-            for (let k = 0; k < 5; k++) {
-              const P = PEN[k], cx = P.x + (P.x - .5) * h * .9 + P.amp * Math.sin(h * 9 + P.f - c * 14), sg = .018 + .075 * h;
-              const top = tratto(R * P.alto - h, 0, .14);
-              if (top > 0) s += Math.exp(-(u - cx) * (u - cx) / (2 * sg * sg)) * top;
-            }
-            d = s * dens * tratto(h, base, base + .08) * (1 - .6 * tratto(h, 0, .55));
-            d *= .62 + .38 * Math.sin(u * 31 + w * 23 + c * 25 + Math.sin(w * 11 - c * 9) * 2);
+      car.fill(0); val.fill(0);
+      const cw = g.cw, ch = g.ch, fr = Math.floor(c * 160);
+      for (const b of vivi) {
+        const p = (c - b.c0) / DUR, cresce = dolce(Math.min(1, p / CEDE)), q = tratto(p, CEDE, 1);
+        const r = b.R * (.12 + .88 * cresce) * (1 - .35 * tratto(q, 0, .18));   // prima di scoppiare si stringe un attimo
+        const urto = r + b.R * 2.4 * fuori(q), fine = 1 - q, spesso = Math.max(ch * .7, r * .16);
+        const lim2 = Math.max(r * 3.1, urto + b.R * .5);
+        const x0 = Math.max(0, Math.floor((b.x - lim2) / cw)), x1 = Math.min(cols - 1, Math.ceil((b.x + lim2) / cw));
+        const y0 = Math.max(0, Math.floor((b.y - lim2) / ch)), y1 = Math.min(rows - 1, Math.ceil((b.y + lim2) / ch));
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+          const i = y * cols + x, dx = (x + .5) * cw - b.x, dy = (y + .5) * ch - b.y, d = Math.hypot(dx, dy);
+          if (d > lim2) continue;
+          const an = Math.atan2(dy, dx), h = hash(i, fr + b.seme);
+          let v = 0, k = 0, t = 0;
+          if (q < 1 && d < r - spesso) { val[i] = 9; car[i] = 0; continue; }   // dentro è vuoto, e cancella chi c'era
+          if (q <= 0 || q < .25) {
+            // l'orlo acceso
+            const o = Math.exp(-(d - r) * (d - r) / (spesso * spesso)) * (1 - tratto(q, 0, .25));
+            if (o > v) { v = o; k = o > .75 ? 14 : o > .5 ? 13 : 11; t = o > .6 ? 3 : 2; }
           }
-          let rosso = false;
-          if (sbuffo > 0) {
-            // due getti dalle estremità del libretto chiuso: sinistra in basso, destra in alto
-            for (let j = 0; j < 2; j++) {
-              const jx = j ? .9 : .09, jy = j ? .4 : .64, dx = (u - jx) * (j ? 1 : -1), dy = w - jy;
-              if (dx < -.01) continue;
-              const q = Math.hypot(dx, dy * 1.8) - r, e = Math.exp(-q * q / .001) * Math.exp(-dy * dy / .013) * sbuffo;
-              d += e * 1.1;
-              if (e > .5 && hash(i, 91) < .08) rosso = true;
-            }
+          if (q < .5 && d >= r) {
+            // l'alone: due bracci che ruotano, più fitti vicino all'orlo
+            const br = .5 + .5 * Math.sin(an * 2 * b.verso + Math.log(d / (r + 1) + .2) * 5 - c * 70 * b.verso);
+            const al = Math.exp(-(d - r) / (r * .75 + 6)) * (.35 + .65 * br) * cresce * (1 - tratto(q, 0, .5));
+            if (al > v) { v = al; k = al > .6 ? 10 : al > .4 ? 6 : al > .25 ? 3 : 1; t = al > .55 ? 2 : al > .3 ? 1 : 0; }
           }
-          const val = d - hash(i, fr) * .4;
-          if (val < .1) { car[i] = 0; continue; }
-          car[i] = 1 + Math.min(4, Math.floor((val - .1) * 6));
-          col[i] = rosso ? 3 : val > .55 ? 2 : val > .28 ? 1 : 0;
+          if (q > 0) {
+            // lo scoppio: un fronte che corre e raggi di schegge rosse
+            const fronte = Math.exp(-(d - urto) * (d - urto) / (ch * ch * 1.6)) * fine;
+            if (fronte > v) { v = fronte; k = fronte > .6 ? 12 : 9; t = 3; }
+            const raggio = hash(Math.floor((an + 3.1416) * 9), b.seme * 7);
+            if (raggio < .42 && d < urto && d > urto * (.25 + .5 * raggio)) {
+              const sc = fine * (.55 + .45 * hash(i, b.seme)) * (h < .7 ? 1 : 0);
+              if (sc > v) { v = sc; k = h < .2 ? 8 : h < .45 ? 7 : 6; t = sc > .45 ? 4 : 5; }
+            }
+            if (q < .2 && d < b.R * .5) { const lampo = 1 - q / .2; if (lampo > v) { v = lampo; k = 14; t = 3; } }
+          }
+          v -= h * .22;
+          if (v < .12 || v <= val[i]) continue;
+          val[i] = v; car[i] = k; col[i] = t;
         }
       }
       g.disegna(car, col);

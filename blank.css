@@ -895,3 +895,11 @@
 @media (prefers-reduced-motion: reduce) {
   .blank.blank { height: auto; margin-top: 0; }
 }
+
+/* Scatto: i buchi neri a caratteri prendono tutto lo schermo dietro il libretto; via il cerchio rosso */
+.blank__onda { display: none; }
+.blank--scatto .blank__scia { left: 50%; top: 50%; width: 100vw; height: 100svh; transform: translate(-50%, -50%); }
+
+/* Carbone: il divisore sta un passo più a sinistra del testo e compare solo quando entra la prima riga */
+.blank__colonna { left: -26px; opacity: min(1, calc(var(--p1, 0) * 3)); }
+@media (max-width: 760px) { .blank__colonna { left: -16px; } }
