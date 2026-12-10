@@ -83,12 +83,17 @@ if (!fermo) {
   // Clip: partono quando entrano nello schermo, si fermano quando escono.
   const clip = document.querySelectorAll('video[data-vista]');
   if ('IntersectionObserver' in window) {
+    const inVista = new Set();
     const osservatore = new IntersectionObserver((voci) => {
       voci.forEach(({ target, isIntersecting }) => {
-        if (isIntersecting) avvia(target);
-        else target.pause();
+        if (isIntersecting) { inVista.add(target); if (!document.hidden) avvia(target); }
+        else { inVista.delete(target); target.pause(); }
       });
     }, { threshold: 0.35 });
+    // scheda nascosta (o pagina lasciata): clip ferme; al ritorno ripartono solo quelle a schermo
+    document.addEventListener('visibilitychange', () => {
+      inVista.forEach((v) => { if (document.hidden) v.pause(); else avvia(v); });
+    });
     clip.forEach((v) => osservatore.observe(v));
     // le clip cominciano a scaricarsi prima di arrivare a schermo, così quando compaiono partono subito
     const vicine = new IntersectionObserver((voci) => {

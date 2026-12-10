@@ -31,8 +31,11 @@
   function giro() {
     id = 0;
     const H = alto();
+    // prima tutte le letture, poi le scritture: la pagina si misura una volta sola per fotogramma
+    for (const s of lista) s.R = s.el.getBoundingClientRect();
     for (const s of lista) {
-      const R = s.el.getBoundingClientRect();
+      const R = s.R || s.el.getBoundingClientRect();
+      s.R = null;
       const lontano = R.bottom < -H * 0.5 || R.top > H * 1.5;
       // lontano: t vale già 0 o 1; si scrive solo se l'ultimo valore era rimasto a metà (scorrimento veloce, ancora)
       if (lontano && (s.t === 0 || s.t === 1 || !s.visto)) continue;

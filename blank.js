@@ -594,8 +594,6 @@
       }
     }
     function disegna() {
-      if (!Wp) misura();
-      if (!Wp) return;
       const c = cOra;
       const nasce = FERMO ? 1 : tratto(c, .6, .7), via = FERMO ? 0 : tratto(c, .975, 1);
       // televisore a tubo: l'immagine si schiaccia in una riga bianca che resta un attimo, la riga in un punto; poi torna
@@ -606,10 +604,13 @@
       stile(cv, 'opacity', (1 - via).toFixed(3));
       if (nasce <= 0 || via >= 1) {
         stile(palco, '--scx', '0px'); stile(palco, '--scy', '0px');
-        if (!vuota) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); vuota = true; }
+        // vuota: la tela a tutto schermo torna 1×1 (memoria liberata); si rimisura quando le zampe rinascono
+        if (!vuota) { cv.width = cv.height = 1; Wp = 0; vuota = true; }
         fatto = true;
         return;
       }
+      if (!Wp) misura();
+      if (!Wp) return;
       vuota = false;
       celle.fill(0);
       const passo = FERMO ? 0 : Math.floor(c * 260);   // niente tempo: tremito e pezzi persi cambiano solo scorrendo
@@ -692,7 +693,7 @@
       stile(palco, '--scy', ((dopo * amp * .75 + carica * 1.5) * (hash(passo, 3) - .5) * 2 - carica * 4).toFixed(1) + 'px');
       fatto = true;
     }
-    ridim.push(() => { misura(); if (cOra >= 0) disegna(); });
+    ridim.push(() => { Wp = 0; if (cOra >= 0 && !vuota) disegna(); });   // la misura la rifà il prossimo disegno
     return (c) => {
       if (cOra >= 0 && ((FERMO && fatto) || (Math.abs(c - cOra) < .0004 && c !== 0 && c !== 1))) return;   // fermo: lo stemma si disegna una volta
       cOra = c; disegna();
@@ -771,7 +772,7 @@
     if (!AS || FERMO || !el) return () => {};
     const ALF = ' .·:\'~*+x=oO0@#', COL = ['#2b2b31', '#5d5d66', '#a9a9b2', '#f1f1f4', '#ff2a36', '#8e0d16'];
     const DUR = .17, CEDE = .68;
-    let g = null, cols = 0, rows = 0, car = null, col = null, val = null, W = 0, H = 0, ult = -1, vuota = true, buchi = [];
+    let g = null, cols = 0, rows = 0, car = null, col = null, val = null, W = 0, H = 0, ult = -1, vuota = true, libera = false, buchi = [];
     const misura = () => {
       W = el.clientWidth; H = el.clientHeight;
       if (!W || !H) return;
@@ -779,7 +780,7 @@
       const m = g.prepara(tel() ? 10 : 11, ALF, COL, 1.5);
       cols = Math.ceil(W / m.cw); rows = Math.ceil(H / m.ch);
       car = new Uint8Array(cols * rows); col = new Uint8Array(cols * rows); val = new Float32Array(cols * rows);
-      g.dimensiona(cols, rows);
+      g.dimensiona(cols, rows); libera = false;
       // dove e quando: sparsi attorno al libretto, a giro, mai due vicini di seguito
       const n = tel() ? 8 : 12, m0 = Math.min(W, H), lato = el.parentNode.clientWidth || m0 * .5;
       buchi = [];
@@ -800,9 +801,11 @@
       ult = c;
       const vivi = buchi.filter((b) => c > b.c0 && c < b.c0 + DUR);
       if (!vivi.length) {
-        if (!vuota) { car.fill(0); g.disegna(car, col); vuota = true; }
+        // niente buchi: la tela a tutto schermo torna 1×1 (memoria liberata) fino al prossimo
+        if (!vuota) { g.cv.width = g.cv.height = 1; libera = true; vuota = true; }
         return;
       }
+      if (libera) { g.dimensiona(cols, rows); libera = false; }
       vuota = false;
       car.fill(0); val.fill(0);
       const cw = g.cw, ch = g.ch, fr = Math.floor(c * 160);
@@ -921,18 +924,19 @@
     if (!AS || !el) return () => {};
     const ALF = ' .·:-=+*', COL = ['#24242a', '#3a3a42', '#6a0c12'];
     const CORSA = 14;   // quanta «onda» passa in tutta la scena (prima era il tempo in secondi)
-    let g = null, cols = 0, rows = 0, car = null, col = null, voluto = 0, ultimo = -1;
+    let g = null, cols = 0, rows = 0, car = null, col = null, voluto = 0, ultimo = -1, libera = false;
     const misura = () => {
       if (!g) g = new AS.Griglia(el, 'blank__campo-tela');
       const m = g.prepara(tel() ? 14 : 13, ALF, COL, 1);
       cols = Math.ceil(el.clientWidth / m.cw); rows = Math.ceil(el.clientHeight / m.ch);
       if (cols < 4 || rows < 2) { cols = 0; return; }
       car = new Uint8Array(cols * rows); col = new Uint8Array(cols * rows);
+      if (libera) return;   // lontano dallo schermo: la tela si rifà al rientro
       g.dimensiona(cols, rows);
       ultimo = -1; disegna(voluto);
     };
     function disegna(p) {
-      if (!cols || Math.abs(p - ultimo) < .0012) return;
+      if (!cols || libera || Math.abs(p - ultimo) < .0012) return;
       ultimo = p;
       const t = p * CORSA;
       for (let y = 0, i = 0; y < rows; y++) {
@@ -947,6 +951,15 @@
     }
     vicino(el, misura);
     ridim.push(() => { if (g) misura(); });
+    // lontano dallo schermo la tela (grande quanto lo schermo) torna 1×1; si ridisegna uguale prima di rientrare
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((voci) => {
+        const dentro = voci[voci.length - 1].isIntersecting;
+        if (!g || !cols) return;
+        if (!dentro && !libera) { g.cv.width = g.cv.height = 1; libera = true; }
+        else if (dentro && libera) { libera = false; g.dimensiona(cols, rows); ultimo = -1; disegna(voluto); }
+      }, { rootMargin: '100% 0px' }).observe(el);
+    }
     return (p) => { voluto = FERMO ? .5 : p; disegna(voluto); };
   }
 

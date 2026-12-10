@@ -582,4 +582,11 @@ void main() {
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(sezione);
   else window.addEventListener('resize', resize);
   resize();
+
+  // Pagina lasciata: ciclo fermo e tela ridotta a 1×1 (libera la memoria video); al ritorno dalla cache si rimisura
+  window.addEventListener('pagehide', function () {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    canvas.width = canvas.height = 1;
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) resize(); });
 })();
