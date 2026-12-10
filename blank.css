@@ -1,0 +1,897 @@
+/* Roccia Games — Roccia Blank: la tregua fra due orde, sei scene ferme guidate dallo scorrimento (blank.js).
+   Ogni scena è una sezione alta con un palco sticky. blank.js scrive solo variabili CSS sulla sezione;
+   qui si anima solo transform, opacity e clip-path.
+   Passaggi senza stacchi: ogni scena dopo la prima sale sopra la coda della precedente (margine negativo)
+   e il suo palco si accende in dissolvenza (--entra) mentre l'altra è ancora ferma sotto. */
+
+.blank {
+  --lato: min(42vw, 56svh);          /* lato del riquadro di una foto quadrata (uguale in Fustella, Scatto, Carbone, Vassoio) */
+  --sovra: 40svh;                    /* quanto una scena si sovrappone alla precedente (blank.js lo legge dal margine) */
+  --via-x: -26vw;                    /* dove va il libretto alla fine di Scatto (e dove lo ritrova Carbone) */
+  --via-y: 0px;
+  --centro-x: 34%;                   /* centro dell'oggetto in Vassoio (e del riquadro vuoto alla fine di Carbone) */
+  --apri: 14vw;                      /* quanto si allontanano le due metà del titolo di Scatto */
+  position: relative;
+  height: 260svh;
+}
+.blank + .blank { margin-top: calc(-100svh - var(--sovra)); }
+.blank--tregua { height: 260svh; }
+.blank--fustella { height: 400svh; }
+.blank--scatto { height: 320svh; }
+.blank--carbone { height: 340svh; }
+.blank--vassoio { height: 360svh; }
+.blank--linea { height: 240svh; }
+
+/* il palco: fermo sotto la barra, mai overflow sulla sezione */
+.blank__palco {
+  position: sticky;
+  top: var(--barra-h);
+  height: calc(100svh - var(--barra-h));
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--nero);
+  color: var(--testo);
+  opacity: var(--entra, 1);
+  pointer-events: none;              /* il palco che sale trasparente non deve prendere i tocchi; le caselle li riprendono */
+  contain: layout paint;             /* quello che succede nel palco non fa ricalcolare il resto della pagina */
+}
+.blank h2, .blank h3, .blank h4, .blank p, .blank figure, .blank dl, .blank dd, .blank ul { margin: 0; }
+
+/* ---------- testi comuni ---------- */
+.blank__occhiello {
+  font: 700 12px/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+.blank__titolo {
+  font: 400 clamp(40px, min(7.6vw, 11svh), 104px)/.95 var(--font-gioco);
+  font-stretch: condensed;
+  letter-spacing: .01em;
+  color: var(--rosso);
+}
+.blank__riga { font-size: clamp(17px, 1.6vw, 22px); font-weight: 600; line-height: 1.35; max-width: 36ch; }
+.blank__testo { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.5; color: var(--tenue); max-width: 42ch; }
+
+/* ---------- posti-foto: la foto, oppure il riquadro tecnico se il file manca ---------- */
+.blank__posto { position: relative; display: block; aspect-ratio: 1; }
+.blank__posto--largo { aspect-ratio: 3 / 2; }
+.blank__posto > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+.blank__pila { position: relative; display: block; aspect-ratio: 1; }
+.blank__pila--larga { aspect-ratio: 3 / 2; }
+.blank__pila > .blank__posto { position: absolute; inset: 0; }
+
+.blank__manca {
+  position: absolute;
+  inset: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--vetro-bordo);
+  background:
+    linear-gradient(var(--linea) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--linea) 1px, transparent 1px) 0 0 / 24px 24px,
+    rgba(5, 5, 5, .85);
+}
+/* angoli marcati, come una tavola */
+.blank__manca::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background:
+    linear-gradient(var(--tenue), var(--tenue)) 0 0 / 12px 1px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 100% 0 / 12px 1px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 100% 0 / 1px 12px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 0 100% / 12px 1px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 0 100% / 1px 12px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 100% 100% / 12px 1px no-repeat,
+    linear-gradient(var(--tenue), var(--tenue)) 100% 100% / 1px 12px no-repeat;
+}
+.blank__manca canvas { display: block; width: 74%; height: 60%; object-fit: contain; image-rendering: pixelated; }
+.blank__manca span { font: 400 11px/1.3 var(--font-mono); letter-spacing: .06em; color: var(--tenue); text-align: center; padding: 0 8px; }
+
+/* ---------- occhi rossi del gioco (Tregua: si chiudono; Linea: tornano) ---------- */
+.blank__occhi { position: absolute; inset: 0; z-index: 3; }
+.blank__occhio {
+  position: absolute;
+  width: 22px;
+  height: 5px;
+  transform: scale(var(--s, 1)) scaleY(var(--aperto, 1));
+}
+.blank__occhio::before,
+.blank__occhio::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 5px;
+  background: var(--rosso-chiaro);
+  box-shadow: 0 0 10px rgba(227, 0, 15, .85);
+}
+.blank__occhio::before { left: 0; }
+.blank__occhio::after { right: 0; }
+
+/* =================== 1 · TREGUA =================== */
+.blank--tregua .blank__palco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  padding: 0 max(var(--margine), (100% - var(--larghezza)) / 2);
+}
+/* il colpo a schermo all'arrivo del titolo */
+.blank--tregua .blank__palco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: calc(var(--lampo, 0) * .35);
+  z-index: 4;
+}
+.blank--tregua .blank__occhi { top: auto; height: 24%; }
+.blank--tregua .blank__occhio { --aperto: calc(1 - clamp(0, calc((var(--occhi, 0) * 1.3 - var(--g)) * 4), 1)); }
+.blank__hud {
+  position: absolute;
+  top: 18px;
+  left: max(var(--margine), (100% - var(--larghezza)) / 2);
+  font: 700 13px/1 var(--font-mono);
+  letter-spacing: .16em;
+  color: var(--rosso-chiaro);
+  opacity: calc(1 - var(--via, 0));
+}
+.blank__hud span { display: inline-block; clip-path: inset(-2px calc((1 - var(--hud, 1)) * 100%) -2px 0); }
+.blank--tregua .blank__testa {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  transform-origin: 100% 100%;
+  transform: translate(calc(var(--via, 0) * 34vw), calc(var(--via, 0) * 26svh)) scale(calc(1 - .72 * var(--via, 0)));
+  opacity: calc(1 - var(--via, 0));
+}
+.blank--tregua .blank__occhiello { opacity: var(--titolo, 1); }
+.blank--tregua .blank__titolo { font-size: clamp(48px, min(8.4vw, 13svh), 120px); }
+.blank--tregua .blank__titolo span {
+  display: inline-block;
+  opacity: var(--titolo, 1);
+  transform: scale(calc(1 + var(--lampo, 0) * .08));
+  transform-origin: 0 60%;
+}
+.blank--tregua .blank__riga,
+.blank--tregua .blank__testo {
+  --k: clamp(0, calc(var(--righe, 1) * 1.6 - var(--i, 0) * .6), 1);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 18px));
+}
+.blank--tregua .blank__testo { --i: 1; }
+.blank--tregua .blank__oggetto {
+  position: relative;
+  justify-self: center;
+  width: var(--lato);
+  aspect-ratio: 1;
+  transform-origin: 50% 72%;
+  /* uscita: il libretto si stende all'indietro e diventa il piano della tavola */
+  transform: perspective(1100px) rotateX(calc(var(--via, 0) * 64deg)) scale(calc(1 - .12 * var(--via, 0)));
+  opacity: calc(1 - .85 * var(--via, 0));
+}
+.blank--tregua .blank__posto { clip-path: inset(0 0 calc((1 - var(--svela, 1)) * 100%) 0); }
+.blank__griglia { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+
+/* =================== 2 · FUSTELLA =================== */
+.blank--fustella .blank__palco {
+  background:
+    linear-gradient(var(--linea) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--linea) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--nero);
+}
+/* la testina del plotter */
+.blank--fustella .blank__palco::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--rosso-chiaro);
+  transform: translateX(calc(var(--traccia, 1) * 100vw));
+  opacity: calc(min(var(--traccia, 1), 1 - var(--traccia, 1)) * 14);
+  z-index: 2;
+}
+.blank__piega {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 calc((1 - var(--traccia, 1)) * 100%) 0 0);
+  opacity: calc(1 - var(--posa, 0));
+}
+.blank__stesa { display: none; }
+.blank--senza-piega .blank__piega { display: none; }
+.blank--senza-piega .blank__stesa {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(68vw, 96svh);
+  transform: translate(-50%, -50%) scale(calc(1 - .4 * var(--piega, 0)));
+  clip-path: inset(0 calc((1 - var(--traccia, 1)) * 100%) 0 0);
+  opacity: calc(1 - var(--posa, 0));
+}
+/* la foto vera nel punto in cui il disegno ha centrato il libretto */
+.blank__chiuso {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lato);
+  transform: translate(-50%, -50%);   /* nessuna scala: il disegno a p = 1 ha già la misura della foto */
+  opacity: var(--posa, 0);
+}
+/* la quota: una linea con le tacche, la riga si scrive lungo di essa */
+.blank__quota {
+  position: absolute;
+  top: 9%;
+  left: 20%;
+  right: 20%;
+  height: 11px;
+  opacity: calc(min(1, var(--quota, 0) * 5) * (1 - var(--fuori, 0)));
+}
+.blank__quota i {
+  position: absolute;
+  inset: 0;
+  border-left: 1px solid var(--tenue);
+  border-right: 1px solid var(--tenue);
+  background: linear-gradient(var(--tenue), var(--tenue)) 0 50% / 100% 1px no-repeat;
+  transform: scaleX(var(--quota, 0));
+}
+.blank__nota-quota {
+  position: absolute;
+  top: calc(9% + 18px);
+  left: 20%;
+  right: 20%;
+  text-align: center;
+  font: 400 italic clamp(15px, 1.25vw, 18px)/1.45 var(--font);
+  color: var(--tenue);
+  clip-path: inset(-4px calc((1 - var(--quota, 0)) * 100%) -4px 0);
+  opacity: calc(1 - var(--fuori, 0));
+}
+.blank__legenda {
+  position: absolute;
+  left: max(var(--margine), (100% - var(--larghezza)) / 2);
+  bottom: 5%;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  opacity: calc(var(--cartiglio, 1) * (1 - var(--fuori, 0)));
+}
+.blank__segno { display: flex; align-items: center; gap: 10px; }
+.blank__segno::before { content: ''; width: 34px; height: 0; border-top: 1px solid var(--testo); }
+.blank__segno--tratto::before { border-top-style: dashed; }
+.blank__segno--punto::before {
+  border: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--rosso-chiaro) 0 9px, transparent 9px 12px, var(--rosso-chiaro) 12px 13px, transparent 13px 16px);
+}
+.blank__cartiglio {
+  position: absolute;
+  right: max(var(--margine), (100% - var(--larghezza)) / 2);
+  bottom: 5%;
+  width: min(430px, 38vw);
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--vetro-bordo);
+  background: rgba(0, 0, 0, .78);
+  opacity: calc(min(1, var(--cartiglio, 1) * 5) * (1 - var(--fuori, 0)));
+}
+.blank__cartiglio > *,
+.blank__cartiglio dl > div {
+  --k: clamp(0, calc(var(--cartiglio, 1) * 6 - var(--i, 0)), 1);
+  clip-path: inset(-6px calc((1 - var(--k)) * 100%) -6px 0);
+}
+.blank__cartiglio .blank__titolo {
+  font-size: clamp(24px, 2.5vw, 36px);
+  transform-origin: 0 100%;
+  transform: scale(calc(.84 + .16 * var(--grande, 1)));
+}
+.blank__cartiglio dl { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--vetro-bordo); }
+.blank__cartiglio dl > div { padding: 6px 8px 5px 0; border-bottom: 1px solid var(--linea); }
+.blank__cartiglio dt { font: 700 9px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); }
+.blank__cartiglio dd { font: 400 13px/1.35 var(--font-mono); color: var(--testo); }
+.blank__stato-chiuso { display: none; }
+.blank--fustella.is-chiuso .blank__stato-steso { display: none; }
+.blank--fustella.is-chiuso .blank__stato-chiuso { display: inline; }
+
+/* =================== 3 · SCATTO =================== */
+.blank--scatto .blank__occhiello {
+  position: absolute;
+  top: 3.5%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  opacity: calc(var(--titolo, 1) * (1 - var(--via, 0)));
+}
+.blank__meta {
+  position: absolute;
+  top: calc(3.5% + 24px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(34px, min(6.2vw, 8.4svh), 92px);
+  opacity: calc(var(--titolo, 1) * (1 - var(--via, 0)));
+}
+/* le due metà si allontanano con l'aletta e si incastrano allo scatto */
+.blank__meta span { display: inline-block; transform: translateX(calc(var(--a, 0) * var(--apri) * -1)) scale(calc(1 + var(--bump, 0))); }
+.blank__meta span + span { transform: translateX(calc(var(--a, 0) * var(--apri))) scale(calc(1 + var(--bump, 0))); }
+.blank--scatto .blank__pila {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lato);
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--via, 0) * var(--via-x)), calc(var(--via, 0) * var(--via-y)))
+    scale(calc((1 + var(--bump, 0)) * (1 - .5 * var(--via, 0))));
+}
+/* chiuso: il coperchio si alza e scorcia dalla cerniera */
+.blank--scatto .blank__stato--chiuso {
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--a, 0) * -1.5%)) scaleY(calc(1 - .04 * var(--a, 0)));
+  opacity: calc(1 - clamp(0, calc((var(--a, 0) - .7) * 3.4), 1));
+}
+/* aperto: svelato da un bordo inclinato che scende come l'ombra dell'aletta */
+.blank--scatto .blank__stato--aperto,
+.blank--vassoio .blank__stato--aperto {
+  clip-path: polygon(0 0, 100% 0, 100% calc(var(--a, 0) * 112% - 6%), 0 calc(var(--a, 0) * 112% - 12%));
+  transform: scale(calc(.985 + .015 * var(--a, 0)));
+}
+.blank--scatto .blank__stato--foglio {
+  clip-path: inset(0 0 calc((1 - var(--foglio, 0)) * 100%) 0);
+  transform: translateY(calc((1 - var(--foglio, 0)) * 3%));
+  opacity: calc(var(--foglio, 0) * 4);
+}
+.blank__fessura {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff 30%, #fff 70%, transparent);
+  transform: translateY(calc(var(--a, 0) * var(--lato) * 1.06 - var(--lato) * .06));
+  opacity: calc(min(var(--a, 0), 1 - var(--a, 0)) * 5);
+}
+.blank__onda {
+  position: absolute;
+  left: 50%;
+  top: 80%;
+  width: 120%;
+  aspect-ratio: 1;
+  border: 1px solid var(--rosso-chiaro);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(var(--onda, 0));
+  opacity: var(--onda-a, 0);
+}
+/* la scia a caratteri: dietro il libretto (z-index negativo dentro la pila), più larga e più alta della foto */
+.blank__scia {
+  position: absolute;
+  left: -20%;
+  top: -50%;
+  width: 140%;
+  height: 150%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(1 - var(--via, 0));
+}
+.blank__scia-tela { position: absolute; left: 0; top: 0; }
+.blank__tag {
+  position: absolute;
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--testo);
+  padding-left: 18px;
+  opacity: var(--etichette, 0);
+}
+.blank__tag::before { content: ''; position: absolute; left: 0; top: 50%; width: 12px; border-top: 1px solid var(--rosso-chiaro); }
+/* sulla foto aperta: il trattino tocca il bordo destro dell'aletta e il disco della calamita sul fondo */
+.blank__tag--aletta { left: 85%; top: calc(26% - 6px); }
+.blank__tag--punto { left: 59%; top: calc(66% - 6px); }
+.blank--scatto .blank__riga {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: min(46ch, 90%);
+  text-align: center;
+  transform: translate(-50%, calc((1 - var(--riga, 1)) * 14px));
+  opacity: calc(var(--riga, 1) * (1 - var(--via, 0)));
+}
+
+/* =================== 4 · CARBONE =================== */
+.blank__grana {
+  position: absolute;
+  inset: -40px 0;
+  display: grid;
+  place-items: center;
+  opacity: var(--grana, .6);
+  transform: translateY(calc(var(--c, 0) * -40px));
+  background: radial-gradient(circle, #2c2c31 1px, transparent 1.6px) 0 0 / 9px 13px;
+}
+.blank__grana.is-caratteri { background: none; }
+.blank__fantasma {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lato);
+  transform: translate(-50%, -50%) translate(var(--via-x), var(--via-y)) scale(.5);
+  opacity: var(--fantasma, 0);
+}
+.blank__binario {
+  position: absolute;
+  left: max(var(--margine), (100% - var(--larghezza)) / 2);
+  top: 7%;
+  bottom: 7%;
+  width: 54%;
+  overflow: hidden;
+  opacity: calc(1 - var(--via, 0));
+}
+.blank__carrello {
+  display: flex;
+  width: 300%;
+  height: 100%;
+  transform: translateX(calc(var(--carrello, 0) * -33.3333%));
+}
+.blank__fermata {
+  flex: 0 0 33.3333%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.blank__fermata .blank__pila { width: min(78%, 58svh); }
+.blank__fermata .blank__pila--larga { width: min(96%, 84svh); }
+.blank__fermata figcaption { font: 700 11px/1.3 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); text-align: center; }
+/* il taglio per il lungo che scopre la sezione */
+.blank__sezione { clip-path: inset(0 calc((1 - var(--taglio, 1)) * 100%) 0 0); }
+.blank__lama {
+  position: absolute;
+  inset: -4% 0;
+  background: var(--rosso-chiaro);
+  clip-path: inset(0 calc((1 - var(--taglio, 1)) * 100%) 0 calc(var(--taglio, 1) * 100% - 2px));
+  opacity: calc(min(var(--taglio, 1), 1 - var(--taglio, 1)) * 30);
+}
+.blank__filtro {
+  position: absolute;
+  left: calc(max(var(--margine), (100% - var(--larghezza)) / 2) + 58%);
+  right: max(var(--margine), (100% - var(--larghezza)) / 2);
+  top: 50%;
+  display: grid;
+  gap: 18px;
+  transform: translateY(-50%);
+  opacity: calc(1 - var(--via, 0));
+}
+.blank__filtro .blank__titolo { font-size: clamp(40px, min(5.2vw, 9svh), 80px); }
+.blank__filtro .blank__occhiello { display: grid; }
+.blank__filtro .blank__occhiello > span { grid-area: 1 / 1; }
+.blank__occ-guardia { opacity: calc(1 - var(--patto, 0)); }
+.blank__occ-patto { opacity: var(--patto, 0); }
+/* il testo passa attraverso il filtro: a sinistra della colonna è sporco, a destra esce pulito */
+.blank__passa { position: relative; transform: translateX(calc((var(--p, 1) - 1) * 100%)); opacity: calc(var(--p, 1) * 5); }
+.blank__pulito { display: block; clip-path: inset(-.3em 0 -.3em calc((1 - var(--p, 1)) * 100%)); }
+.blank__sporco {
+  position: absolute;
+  inset: 0;
+  color: #6d7078;
+  clip-path: inset(-.3em calc(var(--p, 1) * 100%) -.3em 0);
+}
+.blank__colonna {
+  position: absolute;
+  left: -16px;
+  top: -12%;
+  bottom: -12%;
+  width: 10px;
+  background: radial-gradient(circle, #55555d 1px, transparent 1.5px) 0 0 / 5px 6px;
+  border-left: 1px solid #2c2c31;
+  border-right: 1px solid #2c2c31;
+}
+.blank__vuoto {
+  position: absolute;
+  left: var(--centro-x);
+  top: 50%;
+  width: var(--lato);
+  aspect-ratio: 1;
+  border: 1px dashed var(--vetro-bordo);
+  transform: translate(-50%, -50%) scale(calc(.92 + .08 * var(--vuoto, 0)));
+  opacity: var(--vuoto, 0);
+}
+
+/* =================== 5 · VASSOIO =================== */
+.blank--vassoio .blank__pila {
+  position: absolute;
+  left: var(--centro-x);
+  top: 50%;
+  width: var(--lato);
+  /* si avvicina piano mentre si accendono le voci, poi si allarga un poco quando si stende */
+  transform: translate(-50%, -50%) scale(calc((.94 + .06 * var(--vicino, 1)) * (1 + .05 * var(--vassoio, 0))));
+}
+/* due stati: senza la muta (caratteri non pronti o movimento ridotto) si passa in dissolvenza, mai a taglio */
+.blank--vassoio .blank__stato--aperto { clip-path: none; transform: none; opacity: calc(1 - var(--vassoio, 0)); }
+.blank--vassoio .blank__stato--vassoio { opacity: var(--vassoio, 0); }
+.blank__velo { position: absolute; inset: 0; background: var(--nero); opacity: var(--buio, 0); z-index: 3; }
+.blank__fondo-testo {
+  position: absolute;
+  left: 62%;
+  right: max(var(--margine), (100% - var(--larghezza)) / 2);
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  transform: translateY(-50%);
+}
+/* il titolo è stampato sul fondo: in prospettiva, si raddrizza quando il pacchetto diventa vassoio */
+.blank--vassoio .blank__titolo { perspective: 700px; font-size: clamp(34px, min(4.3vw, 8svh), 64px); }   /* sta nella colonna del testo: più grande copriva il pacchetto */
+.blank--vassoio .blank__titolo span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc((1 - var(--dritto, 1)) * 58deg));
+  opacity: calc(.2 + .8 * var(--dritto, 1));
+}
+.blank__voci {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--testo);
+}
+.blank__voci li::before { content: '· '; color: var(--rosso-chiaro); }
+.blank--vassoio .blank__riga--1 { opacity: var(--riga1, 1); transform: translateY(calc((1 - var(--riga1, 1)) * 12px)); }
+.blank--vassoio .blank__riga--2 { opacity: var(--riga2, 1); transform: translateY(calc((1 - var(--riga2, 1)) * 12px)); }
+
+/* =================== 6 · LA LINEA =================== */
+.blank--linea .blank__palco {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3svh;
+  padding: 0 max(var(--margine), (100% - var(--larghezza)) / 2);
+}
+.blank--linea .blank__testa { display: grid; gap: 8px; justify-items: center; text-align: center; opacity: var(--cornici, 1); }
+.blank--linea .blank__occhio { --aperto: clamp(0, calc((var(--occhi, 0) * 1.3 - var(--g)) * 4), 1); }
+.blank__caselle {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.blank__casella {
+  --k: clamp(0, calc(var(--cade, 1) * 4 - var(--i)), 1);
+  --angolo: var(--testo);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 12px 16px;
+  pointer-events: auto;
+}
+/* cornice da HUD: bordo sottile che si traccia, angoli marcati */
+.blank__casella::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--vetro-bordo);
+  clip-path: inset(0 calc((1 - var(--cornici, 1)) * 100%) calc((1 - var(--cornici, 1)) * 100%) 0);
+}
+.blank__casella::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: var(--cornici, 1);
+  background:
+    linear-gradient(var(--angolo), var(--angolo)) 0 0 / 14px 2px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 0 0 / 2px 14px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 100% 0 / 14px 2px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 100% 0 / 2px 14px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 0 100% / 14px 2px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 0 100% / 2px 14px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 100% 100% / 14px 2px no-repeat,
+    linear-gradient(var(--angolo), var(--angolo)) 100% 100% / 2px 14px no-repeat;
+}
+.blank__casella.is-attiva { --angolo: var(--rosso-chiaro); }
+.blank__casella.is-attiva::before { border-color: var(--rosso); }
+.blank__gira {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.blank__gira:focus-visible { outline: 2px solid var(--rosso-chiaro); outline-offset: 4px; }
+.blank__gira .blank__pila {
+  width: min(100%, 34svh);
+  margin: 0 auto;
+  transform: translateY(calc((1 - var(--k)) * -44px));
+  opacity: var(--k);
+}
+.blank__aperta { opacity: 0; transition: opacity .3s ease; }
+.blank__casella.is-attiva .blank__aperta,
+.blank__casella.is-aperta .blank__aperta { opacity: 1; }
+@media (hover: hover) {
+  .blank__casella:hover .blank__aperta { opacity: 1; }
+}
+.blank__casella.is-chiusa .blank__aperta { opacity: 0; }   /* chiusa col tasto, anche se accesa o sotto il mouse */
+.blank__numero { font: 700 11px/1.3 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); opacity: var(--k); }
+.blank__nome {
+  font: 400 clamp(26px, 2.6vw, 40px)/1 var(--font-gioco);
+  font-stretch: condensed;
+  letter-spacing: .02em;
+  color: var(--rosso-chiaro);
+  opacity: calc(var(--k) * (.25 + .75 * var(--accesi, 1)));
+}
+.blank__voce { font-size: 15px; line-height: 1.4; color: var(--tenue); opacity: var(--accesi, 1); }
+.blank__casella.is-attiva .blank__nome,
+.blank__casella.is-attiva .blank__voce { opacity: 1; }
+.blank--linea .blank__nota {
+  text-align: center;
+  font: 700 12px/1.5 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  opacity: var(--nota, 1);
+}
+.blank__buio {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .6), #000 78%);
+  opacity: var(--sagoma, 0);
+  z-index: 2;
+}
+.blank__ponte {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10%;
+  z-index: 4;
+  text-align: center;
+  font: 400 clamp(30px, 4.4vw, 60px)/1 var(--font-gioco);
+  font-stretch: condensed;
+  color: var(--testo);
+  transform: translateY(calc((1 - var(--ponte, 0)) * 18px));
+  opacity: var(--ponte, 0);
+}
+
+/* =================== Telefono: una colonna, scene più corte =================== */
+@media (max-width: 760px) {
+  .blank {
+    --lato: min(74vw, 40svh);
+    --sovra: 30svh;
+    --via-x: 0px;
+    --via-y: -24svh;
+    --centro-x: 50%;
+    --apri: 5vw;
+  }
+  .blank--tregua { height: 210svh; }
+  .blank--fustella { height: 290svh; }
+  .blank--scatto { height: 250svh; }
+  .blank--carbone { height: 250svh; }
+  .blank--vassoio { height: 260svh; }
+  .blank--linea { height: 190svh; }
+  .blank__riga { font-size: 17px; }
+  .blank__testo { font-size: 15px; }
+
+  /* Tregua: il libretto sopra, il testo sotto */
+  .blank--tregua .blank__palco { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 18px; }
+  .blank--tregua .blank__oggetto { order: -1; }
+  .blank--tregua .blank__titolo { font-size: min(48px, 13vw); }
+  .blank--tregua .blank__testa { gap: 8px; transform: translateY(calc(var(--via, 0) * 10svh)) scale(calc(1 - .3 * var(--via, 0))); }
+  .blank__hud { top: 12px; }
+
+  /* Fustella: niente legenda, cartiglio a tutta larghezza */
+  .blank__legenda { display: none; }
+  .blank__quota { top: 5%; left: 8%; right: 8%; }
+  .blank__nota-quota { top: calc(5% + 18px); left: var(--margine); right: var(--margine); font-size: 15px; }
+  .blank__cartiglio { left: var(--margine); right: var(--margine); bottom: 3%; width: auto; padding: 10px 12px; gap: 6px; }
+  .blank__cartiglio .blank__titolo { font-size: 26px; }
+  .blank__cartiglio dd { font-size: 12px; }
+  .blank--senza-piega .blank__stesa { width: 92vw; top: 40%; }
+
+  /* Scatto */
+  .blank__meta { font-size: 34px; top: calc(3.5% + 22px); }
+  .blank__tag { display: none; }
+  .blank--scatto .blank__riga { bottom: 3%; font-size: 16px; }
+
+  /* Carbone: la carrellata sopra, il testo sotto */
+  .blank__binario { left: 0; width: 100%; top: 3%; bottom: auto; height: 48%; }
+  .blank__fermata { gap: 10px; }
+  .blank__fermata .blank__pila { width: min(66%, 38svh); }
+  .blank__fermata .blank__pila--larga { width: 86%; }
+  .blank__filtro { left: var(--margine); right: var(--margine); top: auto; bottom: 5%; gap: 10px; transform: none; }
+  .blank__filtro .blank__titolo { font-size: 40px; }
+  .blank__colonna { left: -12px; width: 8px; }
+  .blank--carbone .blank__vuoto { top: 28%; }
+
+  /* Vassoio: il pacchetto sopra, il testo sotto */
+  .blank--vassoio .blank__pila { top: 28%; }
+  .blank__fondo-testo { left: var(--margine); right: var(--margine); top: auto; bottom: 4%; gap: 10px; transform: none; }
+  .blank--vassoio .blank__titolo { font-size: 38px; }
+
+  /* Linea: due per due */
+  .blank--linea .blank__palco { gap: 14px; }
+  .blank--linea .blank__titolo { font-size: 44px; }
+  .blank__caselle { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .blank__casella { padding: 8px 8px 10px; gap: 4px; }
+  .blank__gira .blank__pila { width: min(100%, 16svh); }
+  .blank__nome { font-size: 24px; }
+  .blank__voce { font-size: 14px; line-height: 1.35; overflow-wrap: break-word; }
+  .blank__ponte { font-size: 34px; bottom: 6%; }
+}
+
+/* =================== Meno movimento: niente scene ferme, ogni scena in blocco col suo stato finale =================== */
+@media (prefers-reduced-motion: reduce) {
+  .blank,
+  .blank + .blank { height: auto; margin-top: 0; }
+  .blank__palco { position: relative; top: 0; min-height: 560px; opacity: 1; }
+  .blank--linea .blank__palco { height: auto; min-height: calc(100svh - var(--barra-h)); padding-top: 32px; padding-bottom: 32px; }
+  .blank__aperta { transition: none; }
+}
+
+/* =================== muta: passaggio a caratteri fra le foto (blank.js) =================== */
+.blank__pila.ha-muta > .blank__posto { clip-path: none !important; transform: none !important; transition: none !important; opacity: 0; }
+.blank__muta { z-index: 1; opacity: 0; }
+
+/* =================== nella hero: la foto ferma del libretto, sotto i tasti =================== */
+.apertura__blank {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0 4px;
+  font: 700 11px/1.4 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tenue);
+  text-decoration: none;
+  transition: color .2s;
+}
+.apertura__blank img { width: 104px; height: 60px; object-fit: cover; object-position: 50% 52%; flex: none; transition: transform .25s; }
+.apertura__blank span { border-bottom: 1px solid transparent; transition: border-color .2s; }
+.apertura__blank:hover, .apertura__blank:focus-visible { color: var(--bianco, #fff); }
+.apertura__blank:hover span, .apertura__blank:focus-visible span { border-bottom-color: var(--rosso-chiaro); }
+.apertura__blank:focus-visible { outline: 2px solid var(--rosso-chiaro); outline-offset: 4px; }
+.apertura__blank:hover img, .apertura__blank:focus-visible img { transform: translateY(-2px) rotate(-2deg); }
+@media (max-width: 760px) {
+  .apertura__blank { gap: 10px; font-size: 10px; letter-spacing: .1em; }
+  .apertura__blank img { width: 84px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apertura__blank img { transition: none; transform: none !important; }
+}
+
+/* =================== 10/12 sera: partire dalle foto =================== */
+/* niente riquadri col nome del file: se una foto manca, il posto resta vuoto */
+.blank__manca span { display: none; }
+.blank--carbone .blank__manca { display: none; }
+.blank--carbone .is-mancante ~ .blank__sezione { clip-path: none; }
+.blank--carbone .is-mancante ~ .blank__lama { display: none; }
+/* due testi nello stesso posto: Guardia, poi Patto */
+.blank__doppio { display: grid; }
+.blank__doppio > * { grid-area: 1 / 1; }
+.blank__doppio > div { display: grid; gap: 14px; align-content: start; }
+.blank__filtro .blank__titolo { font-size: clamp(48px, min(6.4vw, 11svh), 104px); }
+/* Carbone: la didascalia della prima fermata cambia con la muta (intero → sezione) */
+.blank__cap-intero { opacity: calc(1 - var(--sezione, 1)); }
+.blank__cap-sezione { opacity: var(--sezione, 1); }
+@media (max-width: 760px) {
+  /* il titolo grande qui sopra vale solo da largo: sul telefono resta quello della colonna */
+  .blank__filtro .blank__titolo { font-size: 40px; }
+  .blank--carbone .blank__riga { font-size: 15px; }
+  .blank--carbone .blank__doppio > div { gap: 8px; }
+}
+/* Vassoio: caratteri che scorrono dietro e una scritta grande a contorno che passa con lo scorrimento */
+.blank__campo-vivo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: calc(.9 * var(--entra, 1) * (1 - var(--buio, 0)));
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at var(--centro-x) 50%, rgba(0, 0, 0, .25), #000 78%);
+  mask-image: radial-gradient(ellipse 46% 52% at var(--centro-x) 50%, rgba(0, 0, 0, .25), #000 78%);
+}
+.blank__campo-tela { position: absolute; left: 0; top: 0; }
+/* la scritta di fondo: una fascia ferma, sfumata ai bordi, che si spegne prima della colonna del testo; dentro, la riga scorre */
+.blank__eco {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: 0;
+  overflow: hidden;
+  font: 400 min(30svh, 24vw)/1.1 var(--font-gioco);
+  font-stretch: condensed;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  opacity: calc(1 - var(--buio, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 44%, transparent 58%);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 44%, transparent 58%);
+  pointer-events: none;
+}
+.blank__eco > span {
+  display: inline-block;
+  letter-spacing: .05em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(233, 227, 214, .13);
+  transform: translateX(calc(4% - var(--t, 0) * 50%));
+}
+@media (max-width: 760px) {
+  /* sul telefono il testo è sotto: la fascia passa dietro il pacchetto, più piccola e più spenta */
+  .blank__eco { top: 28%; font-size: 17svh; opacity: calc(.8 * (1 - var(--buio, 0)));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+}
+
+/* =================== Tregua: gli occhi in cascata, l'uscita a caratteri (Carlo 10/12) =================== */
+.blank--tregua { --ox: 74%; --oy: 50%; }
+.blank--tregua .blank__occhi { inset: 0; top: 0; height: auto; overflow: hidden; }
+.blank--tregua .blank__occhio {
+  --k: clamp(0, calc(var(--occhi, 0) * 1.7 - var(--g) * .7), 1);
+  left: calc(var(--x0) + (var(--ox) + var(--jx) - var(--x0)) * var(--k) * var(--k));
+  top: calc(-6% + (var(--oy) + var(--jy) + 6%) * var(--k));
+  --aperto: clamp(0, calc((1 - var(--k)) * 7), 1);
+  opacity: clamp(0, calc((1 - var(--k)) * 4), 1);
+}
+/* scia sopra l'occhio che cade: tre impronte che si stringono, lunghe solo a metà corsa (a fermo restano sotto la pupilla) */
+.blank--tregua .blank__occhio { --scia: clamp(0, calc(var(--k) * (1 - var(--k)) * 5), 1); }
+.blank--tregua .blank__occhio::before,
+.blank--tregua .blank__occhio::after {
+  box-shadow: 0 0 10px rgba(227, 0, 15, .85),
+    0 calc(var(--scia) * -8px) 0 -1px rgba(255, 42, 54, .5),
+    0 calc(var(--scia) * -17px) 0 -1.5px rgba(255, 42, 54, .28),
+    0 calc(var(--scia) * -27px) 0 -2px rgba(255, 42, 54, .14);
+}
+.blank--tregua .blank__oggetto { transform: none; opacity: 1; }
+.blank--tregua .blank__posto { opacity: var(--foto, 1); }
+@media (max-width: 760px) {
+  .blank--tregua { --ox: 50%; --oy: 30%; }
+}
+
+/* le zampe a tutto schermo dietro il libretto (blank.js, zampe) */
+.blank__zampe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; transform-origin: 50% 50%; }
+.blank--fustella .blank__palco > * { translate: var(--scx, 0px) var(--scy, 0px); }
+/* le zampe battono più forte della foto che hanno davanti: la botta si legge anche scorrendo veloce */
+.blank--fustella .blank__palco > .blank__zampe { translate: calc(var(--scx, 0px) * 1.6) calc(var(--scy, 0px) * 1.6); }
+
+.blank__pila.ha-muta > .blank__lama { display: none; }
+
+/* la scena Fustella è più lunga: c'è da dare corsa alle zampe e ai due colpi */
+.blank--fustella { height: 560svh; }
+@media (max-width: 760px) { .blank--fustella { height: 420svh; } }
+.blank--fustella .blank__quota, .blank--fustella .blank__nota-quota, .blank--fustella .blank__legenda, .blank--fustella .blank__cartiglio { filter: opacity(calc(1 - var(--ragno, 0))); }
+
+/* =================== revisione finale =================== */
+/* Meno movimento: le altezze scritte più in basso (Fustella 560svh / 420svh) scavalcavano «height: auto»
+   e lasciavano schermate di vuoto; .blank.blank vince su ogni .blank--nome, ovunque stia nel file. */
+@media (prefers-reduced-motion: reduce) {
+  .blank.blank { height: auto; margin-top: 0; }
+}

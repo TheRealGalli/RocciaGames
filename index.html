@@ -26,7 +26,10 @@
   <meta name="twitter:title" content="RocciaGames.com">
   <meta name="twitter:description" content="SUPERPERSONA, action horror 2D a stanze di Roccia Games. Spada, pistola, orde. Gioca la demo da computer.">
   <meta name="twitter:image" content="https://rocciagames.com/media/SUPERPERSONA-demo.jpg">
-  <link rel="stylesheet" href="stile.css?v=11">
+  <link rel="stylesheet" href="stile.css?v=14">
+  <link rel="stylesheet" href="blank.css?v=14">
+  <!-- senza JavaScript le scene di Roccia Blank non scorrono: ognuna in blocco, alta uno schermo, niente sovrapposizioni -->
+  <noscript><style>.blank.blank { height: auto; margin-top: 0; } .blank__palco { position: relative; top: 0; }</style></noscript>
   <!-- l'apertura parte appena ha questi due file: il protagonista fermo, il resto arriva mentre gira -->
   <link rel="preload" href="media/sprite/sprite.json" as="fetch" crossorigin>
   <link rel="preload" href="media/sprite/a_respiro_pistola.png" as="image">
@@ -55,6 +58,11 @@
           <a class="bottone" href="https://therealgallo.itch.io/superpersona" target="_blank" rel="noopener" data-demo>GIOCA LA DEMO</a>
           <a class="link-secondario" href="media/SUPERPERSONA-demo.mp4" data-guarda>Guarda il gameplay</a><!-- (Carlo 18/11) apre il video demo in uno schermo sopra il sito -->
         </div>
+        <!-- (Carlo 10/12) foto ferma del libretto sotto il titolo: porta alla sezione Roccia Blank -->
+        <a class="apertura__blank" href="#blank">
+          <img src="media/blank/carta-chiuso.webp" alt="" width="1024" height="1024" loading="lazy" fetchpriority="low" decoding="async">
+          <span>Roccia Blank · Il corredo del King</span>
+        </a>
       </div>
       <p class="vetrina__guida" aria-hidden="true">
         <span>CLICCA SULLA SCENA E GIOCA · A D muovi · SPAZIO salta · J I K L colpi</span>
@@ -180,6 +188,238 @@
            alt="Copertina di SUPERPERSONA: il protagonista incappucciato con il mantello rosso, titolo in alto.">
     </section>
 
+    <!-- Roccia Blank: la tregua fra due orde, in sei scene ferme guidate dallo scorrimento (blank.js, blank.css, avanza.js, piega.js).
+         Le foto stanno in media/blank/: il file esatto è nella tabella FOTO di blank.js (una richiesta per foto);
+         un nome senza file lascia il posto vuoto, un file che non arriva mostra il riquadro tecnico.
+         Senza prezzi (Carlo 10/12): la pagina presenta e non vende. Nomi dei formati: Editto, Guardia, Patto, Voto. -->
+
+    <!-- Scena 1 · TREGUA: la stanza si svuota, il libretto nasce in caratteri e si risolve nella foto -->
+    <section id="blank" class="blank blank--tregua" aria-labelledby="titolo-blank">
+      <div class="blank__palco">
+        <div class="blank__occhi" aria-hidden="true"></div>
+        <p class="blank__hud" aria-hidden="true"><span>STANZA LIBERA</span></p>
+        <div class="blank__testa">
+          <p class="blank__occhiello">Roccia Blank · Il corredo del King</p>
+          <h2 id="titolo-blank" class="blank__titolo"><span>CARTA BIANCA</span></h2>
+          <p class="blank__riga">Tra un'orda e l'altra, il King si ferma.</p>
+          <p class="blank__testo">Carta lunga, filtri al carbone attivo, una calamita che chiude. Quattro oggetti, una sola linea.</p>
+        </div>
+        <div class="blank__oggetto">
+          <div class="blank__posto" data-foto="carta-chiuso">
+            <img alt="Editto di Roccia Blank, chiuso: libretto nero con la fascia rossa." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scena 2 · FUSTELLA: il disegno tecnico che si piega (piega.js), poi la foto del libretto chiuso -->
+    <section class="blank blank--fustella" aria-labelledby="titolo-fustella">
+      <div class="blank__palco">
+        <canvas class="blank__piega" role="img"
+                aria-label="Disegno tecnico: la fustella del libretto stesa, poi piegata lungo le cordonature fino al libretto chiuso."></canvas>
+        <div class="blank__posto blank__posto--largo blank__stesa" data-foto="carta-fustella">
+          <img alt="Fustella stesa del libretto Editto, vista dall'alto." width="1536" height="1024" loading="lazy" decoding="async">
+        </div>
+        <div class="blank__chiuso">
+          <div class="blank__posto" data-foto="carta-chiuso">
+            <img alt="Editto chiuso, dopo la piega." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="blank__quota" aria-hidden="true"><i></i></div>
+        <p class="blank__nota-quota">Il libretto nasce da una fustella. Si piega lungo le cordonature e si chiude attorno alla carta lunga.</p>
+        <ul class="blank__legenda" aria-label="Legenda del disegno">
+          <li class="blank__segno blank__segno--pieno">Taglio</li>
+          <li class="blank__segno blank__segno--tratto">Cordonatura</li>
+          <li class="blank__segno blank__segno--punto">Sede della calamita</li>
+        </ul>
+        <div class="blank__cartiglio">
+          <p class="blank__occhiello" style="--i:0">Corredo 01 · Editto</p>
+          <h3 id="titolo-fustella" class="blank__titolo" style="--i:1">PRIMA STESO. POI CHIUSO.</h3>
+          <dl>
+            <div style="--i:2"><dt>Oggetto</dt><dd>Editto</dd></div>
+            <div style="--i:3"><dt>Disegno</dt><dd><span class="blank__stato-steso">Fustella stesa</span><span class="blank__stato-chiuso">Libretto chiuso</span></dd></div>
+            <div style="--i:4"><dt>Linea</dt><dd>Roccia Blank</dd></div>
+            <div style="--i:5"><dt>Tavola</dt><dd>01 di 04</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scena 3 · SCATTO: si apre con resistenza, si chiude con lo scatto della calamita -->
+    <section class="blank blank--scatto" aria-labelledby="titolo-scatto">
+      <div class="blank__palco">
+        <p class="blank__occhiello">Corredo 01 · Editto · Chiusura a calamita</p>
+        <h3 id="titolo-scatto" class="blank__titolo blank__meta"><span>SI APRE.</span> <span>SI CHIUDE.</span></h3>
+        <div class="blank__pila">
+          <div class="blank__posto blank__stato blank__stato--chiuso" data-foto="carta-chiuso">
+            <img alt="Editto chiuso." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+          <div class="blank__posto blank__stato blank__stato--aperto" data-foto="carta-aperto">
+            <img alt="Editto aperto: la carta lunga dentro il libretto." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+          <div class="blank__posto blank__stato blank__stato--foglio" data-foto="carta-foglio">
+            <img alt="Editto aperto, con un foglio di carta lunga sfilato." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+          <i class="blank__fessura" aria-hidden="true"></i>
+          <div class="blank__scia" aria-hidden="true"></div>
+          <i class="blank__onda" aria-hidden="true"></i>
+          <span class="blank__tag blank__tag--aletta" aria-hidden="true">Aletta</span>
+          <span class="blank__tag blank__tag--punto" aria-hidden="true">Punto di chiusura</span>
+        </div>
+        <p class="blank__riga">La calamita è nascosta nel cartone. Si apre quando vuoi tu. Si chiude da sola, con uno scatto.</p>
+      </div>
+    </section>
+
+    <!-- Scena 4 · CARBONE: Guardia e Patto in carrellata; il testo passa attraverso il filtro -->
+    <section class="blank blank--carbone" aria-labelledby="titolo-carbone">
+      <div class="blank__palco">
+        <div class="blank__grana" aria-hidden="true"></div>
+        <div class="blank__fantasma" aria-hidden="true">
+          <div class="blank__posto" data-foto="carta-chiuso">
+            <img alt="" width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="blank__binario">
+          <div class="blank__carrello">
+            <figure class="blank__fermata">
+              <div class="blank__pila blank__pila--larga">
+                <div class="blank__posto blank__posto--largo" data-foto="filtro-singolo">
+                  <img alt="Un filtro di Guardia, intero: carta bianca, la fascetta nera con la R e la spada, in testa il tappo di ceramica forata." width="1536" height="1024" loading="lazy" decoding="async">
+                </div>
+                <div class="blank__posto blank__posto--largo blank__sezione" data-foto="filtro-sezione">
+                  <img alt="Lo stesso filtro tagliato per il lungo: i grani di carbone attivo fra due tappi di ceramica forata." width="1536" height="1024" loading="lazy" decoding="async">
+                </div>
+                <i class="blank__lama" aria-hidden="true"></i>
+              </div>
+              <figcaption class="blank__doppio"><span class="blank__cap-intero">Guardia · Il filtro intero</span><span class="blank__cap-sezione">Guardia · Il filtro in sezione</span></figcaption>
+            </figure>
+            <figure class="blank__fermata">
+              <div class="blank__pila">
+                <div class="blank__posto" data-foto="filtri-aperta">
+                  <img alt="Guardia aperta: sul lembo rosso ROCCIA BLANK GUARDIA, i filtri in fila nella scatola nera, tre posati davanti." width="1024" height="1024" loading="lazy" decoding="async">
+                </div>
+              </div>
+              <figcaption>Guardia · La scatola aperta</figcaption>
+            </figure>
+            <figure class="blank__fermata">
+              <div class="blank__pila">
+                <div class="blank__posto" data-foto="tips-aperto">
+                  <img alt="Patto aperto: la carta lunga nella busta nera sotto, il blocco di filtrini di cartone tratteggiati sopra, sul lembo rosso." width="1024" height="1024" loading="lazy" decoding="async">
+                </div>
+              </div>
+              <figcaption>Patto · Carta sotto, filtrini sopra</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="blank__filtro">
+          <p class="blank__occhiello"><span class="blank__occ-guardia">Corredo 02 · Filtri al carbone attivo</span><span class="blank__occ-patto">Corredo 03 · Carta e filtrini</span></p>
+          <h3 id="titolo-carbone" class="blank__titolo blank__doppio"><span class="blank__occ-guardia">GUARDIA.</span><span class="blank__occ-patto">PATTO.</span></h3>
+          <div class="blank__doppio">
+            <div class="blank__occ-guardia">
+              <p class="blank__riga blank__passa" style="--p:var(--p1)"><span class="blank__pulito">Fuori: carta bianca, una fascetta nera, la R con la spada.</span></p>
+              <p class="blank__riga blank__passa" style="--p:var(--p1b)"><span class="blank__pulito">Dentro: grani di carbone attivo, fra due tappi di ceramica forata.</span></p>
+              <p class="blank__riga blank__passa" style="--p:var(--p2)"><span class="blank__pulito">In fila nella scatola, sotto il lembo rosso. Una calamita tiene chiuso.</span></p>
+            </div>
+            <div class="blank__occ-patto">
+              <p class="blank__riga blank__passa" style="--p:var(--p3)"><span class="blank__pulito">Sotto, nella busta nera: la carta lunga, trentaquattro cartine.</span></p>
+              <p class="blank__riga blank__passa" style="--p:var(--p4)"><span class="blank__pulito">Sopra, il blocco di filtrini di cartone. Si staccano lungo il tratteggio.</span></p>
+              <p class="blank__riga blank__passa" style="--p:var(--p5)"><span class="blank__pulito">Corta o lunga: si ritaglia su misura.</span></p>
+            </div>
+          </div>
+          <i class="blank__colonna" aria-hidden="true"></i>
+        </div>
+        <i class="blank__vuoto" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <!-- Scena 5 · VASSOIO: Voto aperto, carta e filtri; al centro si stende e diventa un vassoio -->
+    <section class="blank blank--vassoio" aria-labelledby="titolo-vassoio">
+      <div class="blank__palco">
+        <div class="blank__campo-vivo" aria-hidden="true"></div>
+        <p class="blank__eco" aria-hidden="true"><span>VOTO · CARTA · FILTRI · VASSOIO · VOTO · CARTA · FILTRI · VASSOIO</span></p>
+        <i class="blank__velo" aria-hidden="true"></i>
+        <div class="blank__pila">
+          <div class="blank__posto blank__stato blank__stato--aperto" data-foto="combi-aperto">
+            <img alt="Voto aperto: la carta lunga nel pacchetto, i filtri al carbone attivo nel loro scomparto." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+          <div class="blank__posto blank__stato blank__stato--vassoio" data-foto="combi-vassoio">
+            <img alt="Voto aperto del tutto: il cartone si alza sui lati e diventa un vassoio." width="1024" height="1024" loading="lazy" decoding="async">
+          </div>
+        </div>
+        <div class="blank__fondo-testo">
+          <p class="blank__occhiello">Corredo 04 · Voto</p>
+          <h3 id="titolo-vassoio" class="blank__titolo"><span>SI APRE. DIVENTA UN VASSOIO.</span></h3>
+          <ul class="blank__voci" aria-label="Le parti di Voto">
+            <li style="opacity:calc(.32 + .68 * var(--e1, 0))">Carta</li>
+            <li style="opacity:calc(.32 + .68 * var(--e3, 0))">Filtri</li>
+            <li style="opacity:calc(.32 + .68 * var(--e4, 0))">Vassoio</li>
+          </ul>
+          <p class="blank__riga blank__riga--1">Carta lunga da una parte, filtri al carbone attivo dall'altra. Un solo pacchetto.</p>
+          <p class="blank__riga blank__riga--2">Aperto del tutto, il cartone si alza sui lati. Diventa un vassoio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scena 6 · LA LINEA: le quattro caselle del corredo; poi gli occhi tornano e si passa a GIOCA -->
+    <section class="blank blank--linea" aria-labelledby="titolo-linea">
+      <div class="blank__palco">
+        <div class="blank__occhi" aria-hidden="true"></div>
+        <div class="blank__testa">
+          <p class="blank__occhiello">La linea Roccia Blank</p>
+          <h3 id="titolo-linea" class="blank__titolo">IL CORREDO.</h3>
+        </div>
+        <ul class="blank__caselle">
+          <li class="blank__casella" style="--i:0">
+            <button type="button" class="blank__gira" aria-label="Editto: mostra aperto" data-chiudi="Editto: mostra chiuso">
+              <span class="blank__pila">
+                <span class="blank__posto" data-foto="carta-chiuso"><img alt="Editto chiuso." width="1024" height="1024" loading="lazy" decoding="async"></span>
+                <span class="blank__posto blank__aperta" data-foto="carta-aperto"><img alt="Editto aperto." width="1024" height="1024" loading="lazy" decoding="async"></span>
+              </span>
+            </button>
+            <p class="blank__numero">Corredo 01</p>
+            <h4 class="blank__nome">EDITTO</h4>
+            <p class="blank__voce">Carta lunga e sottile. Si chiude con la calamita.</p>
+          </li>
+          <li class="blank__casella" style="--i:1">
+            <button type="button" class="blank__gira" aria-label="Guardia: mostra aperta" data-chiudi="Guardia: mostra chiusa">
+              <span class="blank__pila">
+                <span class="blank__posto" data-foto="filtri-chiusa"><img alt="Guardia chiusa: la scatola dei filtri." width="1024" height="1024" loading="lazy" decoding="async"></span>
+                <span class="blank__posto blank__aperta" data-foto="filtri-aperta"><img alt="Guardia aperta: i filtri al carbone attivo." width="1024" height="1024" loading="lazy" decoding="async"></span>
+              </span>
+            </button>
+            <p class="blank__numero">Corredo 02</p>
+            <h4 class="blank__nome">GUARDIA</h4>
+            <p class="blank__voce">Filtri al carbone attivo, in scatola.</p>
+          </li>
+          <li class="blank__casella" style="--i:2">
+            <button type="button" class="blank__gira" aria-label="Patto: mostra aperto" data-chiudi="Patto: mostra chiuso">
+              <span class="blank__pila">
+                <span class="blank__posto" data-foto="tips-retro"><img alt="Patto chiuso, visto da dietro." width="1024" height="1024" loading="lazy" decoding="async"></span>
+                <span class="blank__posto blank__aperta" data-foto="tips-aperto"><img alt="Patto aperto: carta lunga e filtrini di cartone." width="1024" height="1024" loading="lazy" decoding="async"></span>
+              </span>
+            </button>
+            <p class="blank__numero">Corredo 03</p>
+            <h4 class="blank__nome">PATTO</h4>
+            <p class="blank__voce">Carta lunga e filtrini di cartone. Un solo libretto.</p>
+          </li>
+          <li class="blank__casella" style="--i:3">
+            <button type="button" class="blank__gira" aria-label="Voto: mostra il vassoio" data-chiudi="Voto: richiudi il vassoio">
+              <span class="blank__pila">
+                <span class="blank__posto" data-foto="combi-aperto"><img alt="Voto aperto: la carta e i filtri al carbone." width="1024" height="1024" loading="lazy" decoding="async"></span>
+                <span class="blank__posto blank__aperta" data-foto="combi-vassoio"><img alt="Voto steso a vassoio." width="1024" height="1024" loading="lazy" decoding="async"></span>
+              </span>
+            </button>
+            <p class="blank__numero">Corredo 04</p>
+            <h4 class="blank__nome">VOTO</h4>
+            <p class="blank__voce">Carta e filtri al carbone. Si apre a vassoio.</p>
+          </li>
+        </ul>
+        <p class="blank__nota">Solo per maggiorenni</p>
+        <i class="blank__buio" aria-hidden="true"></i>
+        <p class="blank__ponte">La tregua è finita.</p>
+      </div>
+    </section>
+
     <!-- 4. Gioca -->
     <section id="gioca" class="gioca" aria-labelledby="titolo-gioca">
       <canvas class="gioca__sfondo" aria-hidden="true"></canvas>
@@ -223,5 +463,8 @@
   <script src="ascii.js?v=5" defer></script>
   <script src="scena.js?v=5" defer></script>
   <script src="sfondo.js?v=5" defer></script>
+  <script src="avanza.js?v=2" defer></script>
+  <script src="piega.js?v=3" defer></script>
+  <script src="blank.js?v=21" defer></script>
 </body>
 </html>
