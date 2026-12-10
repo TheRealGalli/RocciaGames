@@ -744,18 +744,19 @@
   function scatto(sez, v) {
     const S1 = .26, S2 = .76;   // stacco all'apertura, scatto alla chiusura
     const pilaS = sez.querySelector('.blank__pila');
-    const cambia = muta(pilaS, ['retro', 'chiuso', 'aperto', 'foglio'].map((n) => pilaS.querySelector('.blank__stato--' + n)));
+    const cambia = muta(pilaS, ['chiuso', 'retro', 'aperto', 'foglio'].map((n) => pilaS.querySelector('.blank__stato--' + n)));
     const scia = nebbia(sez.querySelector('.blank__scia'), S1, S2);
     return (c) => {
       let a;
-      if (c < .58) a = c < .1 ? 0 : c < S1 ? .06 * dolce(tratto(c, .1, S1)) : .06 + .94 * fuori(tratto(c, S1, .35));
+      if (c < .58) a = c < .19 ? 0 : c < S1 ? .06 * dolce(tratto(c, .19, S1)) : .06 + .94 * fuori(tratto(c, S1, .35));
       else { const k = tratto(c, .58, S2), t = tratto(k, .9, 1); a = k < .9 ? 1 - .76 * dolce(k / .9) : .24 * (1 - t * t); }
       v('--a', a);
       const fg = tratto(c, .39, .47) * (1 - tratto(c, .5, .58));
       v('--foglio', fg);
-      const retro = dolce(tratto(c, S2 + .02, S2 + .085));   // dopo lo scatto il libretto si volta: il retro
-      v('--retro', retro);
-      if (cambia) cambia(1 + a + fg - retro);
+      // il giro: davanti, poi il retro, poi si apre; richiuso mostra ancora il retro e torna davanti per uscire
+      const giro = dolce(tratto(c, .06, .15)) * (1 - dolce(tratto(c, S2 + .02, S2 + .085)));
+      v('--retro', giro * (1 - lim((a - .7) * 3.4)));
+      if (cambia) cambia(giro + a + fg);
       v('--bump', rimbalzo(c, S2, .05, .035) + rimbalzo(c, S1, .04, .012));
       const onda = tratto(c, S2, S2 + .07);
       v('--onda', onda);
